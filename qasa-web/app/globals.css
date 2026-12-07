@@ -1,0 +1,39 @@
+/* VOICE   ocasión: landing de un servicio público para el campo, cálida y clara, sin jerga
+   IDEA    el boletín de helada que la Agencia Agraria pega en la puerta, hecho mapa: la noche andina sobre las chacras
+   PICTURE escena nocturna de la Cordillera Blanca con andenes de papa escarchados + el mensaje de alerta en un celular;
+           luego el mapa REAL de la noche del 1-2 ago 2024: GFS 27 km frente a Qasa 3 km
+   COLOUR  fondo blanco / noche #0c1d17; verde puna #1d4d35 domina; hielo #d7ecf6 apoya; morado papa nativa #7a2e6e marca;
+           el semáforo (verde, amarillo, naranja, rojo) solo para el riesgo
+   TYPE    Archivo 800 (títulos, como los letreros agrarios) + Source Sans 3 (texto)
+   LAYOUT  laptop: escena a todo el ancho, título arriba a la izquierda sobre el cielo, celular a la derecha;
+           teléfono: título, escena recortada, celular debajo */
+@import "tailwindcss";
+
+@theme {
+  --color-puna: #1d4d35;
+  --color-puna-900: #0c1d17;
+  --color-puna-700: #163d2a;
+  --color-hielo: #d7ecf6;
+  --color-hielo-50: #f1f8fc;
+  --color-papa: #7a2e6e;
+  --color-papa-600: #8f3a82;
+  --color-tierra: #6b4a2b;
+  --color-n0: #4caf6a;
+  --color-n1: #f2c230;
+  --color-n2: #f08a24;
+  --color-n3: #d62839;
+  --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { background: #ffffff; color: #13201b; overflow-x: clip; }
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.05; }
+@media (prefers-color-scheme: dark) {
+  body { background: var(--color-puna-900); color: #e6efe9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+.titila { animation: titila 3.2s ease-in-out infinite; }
+@keyframes titila { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
