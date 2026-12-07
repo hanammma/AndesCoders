@@ -19,20 +19,29 @@ RAIZ = Path(__file__).resolve().parent.parent
 SALIDA = RAIZ / "docs" / "modelo.onnx"
 
 
+class Grupo(nn.Module):
+    def __init__(self, g):
+        super().__init__()
+        self.modelos = nn.ModuleList(g["modelos"])
+        self.register_buffer("mu", torch.tensor(g["mu_x"], dtype=torch.float32))
+        self.register_buffer("sd", torch.tensor(g["sd_x"], dtype=torch.float32))
+        self.register_buffer("clim", g["clim"].float())
+        self.register_buffer("asd", g["asd"].float())
+
+    def forward(self, x, h):   # suma de las salidas físicas de sus modelos
+        x = (x - self.mu) / self.sd
+        hf = h.float()
+        return torch.stack([self.clim[h] + red(x, hf) * self.asd for red in self.modelos]).sum(0)
+
+
 class Ensamble(nn.Module):
     def __init__(self, m: ModeloAndes):
         super().__init__()
-        self.modelos = nn.ModuleList(m.modelos)
-        self.register_buffer("mu", torch.tensor(m.mu_x, dtype=torch.float32))
-        self.register_buffer("sd", torch.tensor(m.sd_x, dtype=torch.float32))
-        self.register_buffer("clim", m.clim.float())
-        self.register_buffer("asd", m.asd.float())
+        self.grupos = nn.ModuleList(Grupo(g) for g in m.grupos)
+        self.n = m.n_modelos
 
     def forward(self, x, h):
-        x = (x - self.mu) / self.sd
-        hf = h.float()
-        anom = torch.stack([red(x, hf) for red in self.modelos]).mean(0)
-        y = self.clim[h] + anom * self.asd
+        y = torch.stack([g(x, h) for g in self.grupos]).sum(0) / self.n
         rh = y[..., :1].clamp(0, 100)             # la humedad real va de 0 a 100 %
         return torch.cat([rh, y[..., 1:]], -1)
 
