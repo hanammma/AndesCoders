@@ -55,3 +55,7 @@ footer { text-align: center; color: var(--suave); font-size: .85rem; padding: 1r
   .layout { grid-template-columns: 1fr; }
   #mapa { height: 420px; }
 }
+.rad { background: #fff4e0; border-left: 4px solid var(--n2); padding: .45rem .7rem; border-radius: 6px; font-size: .93rem; }
+.importa ul { padding-left: 1.2rem; }
+.importa li { margin: .35rem 0; }
+.importa a { color: var(--acento); }

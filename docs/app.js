@@ -28,12 +28,13 @@ const TXT = {
     niveles: ["Sin riesgo", "Helada leve", "Helada moderada", "Helada fuerte"],
     rangos: ["más de 3 °C", "0 a 3 °C", "−3 a 0 °C", "menos de −3 °C"],
     acciones: [
-      ["Noche sin riesgo de helada para tus cultivos."],
-      ["Puede helar en las partes más expuestas.", "Riega por la tarde: el suelo húmedo guarda calor.", "Revisa tus almácigos al amanecer."],
-      ["Riega por la tarde: el suelo húmedo guarda calor.", "Cubre almácigos y plantas tiernas con plástico, mantas o paja antes del anochecer.", "Guarda a tus animales en un corral techado."],
-      ["Helada fuerte: haz todo lo de abajo y avisa a tus vecinos.", "Si ya está lista, cosecha hoy.", "Riega por la tarde y cubre tus plantas antes del anochecer.", "Abriga a las crías: alpacas, ovejas, cuyes."],
+      ["Noche sin riesgo de helada para tu papa, oca y olluco."],
+      ["Puede helar en las partes más expuestas de la chacra.", "Riega entre las 4 y las 6 p. m.: el suelo húmedo guarda calor.", "Revisa tus plantas al amanecer."],
+      ["Riega entre las 4 y las 6 p. m.: el suelo húmedo guarda calor.", "Cubre las plantas tiernas con plástico, mantas o paja antes del anochecer.", "Guarda a tus animales en un corral techado."],
+      ["Helada fuerte: haz todo lo de abajo y avisa a tus vecinos.", "Si ya está lista, cosecha hoy.", "Riega por la tarde y cubre tus plantas antes del anochecer.", "Si acostumbras, prende fogatas con humo en el borde de la chacra antes de la hora más fría, sin quemar pastos.", "Abriga a las crías: alpacas, ovejas, cuyes."],
     ],
     fuera: "Esta zona está fuera del rango de cultivo (2 500 a 4 100 msnm): no emitimos alerta agrícola.",
+    chacras: "Chacras de papa cerca de", rad: "Aire seco y sin viento a esa hora: es una helada por radiación (cielo despejado). Suele ser más fuerte en hondonadas y fondos de quebrada.",
     minima: "Mínima esta noche", hora: "a las", alt: "Altitud de la zona", hum: "Humedad", viento: "Viento",
     gfs: "La app global (GFS, 27 km) diría", dif: "nuestro mapa de 3 km ve el relieve de tu zona",
     compartir: "Compartir por WhatsApp", pueblo: "Pueblo", nivel: "Nivel", tmin: "Mínima", horaCol: "Hora",
@@ -53,6 +54,7 @@ const TXT = {
       ["¡Hatun qasa kanqa! Wasimasiykikunata willay.", "Puqushqa murukunata kananlla pallay.", "Chisyaqpa qarpay, yurakunata qatay.", "Uywa wawakunata qatay."],
     ],
     fuera: "Kay markaqa manam chakrapa altunsu (2 500 – 4 100 m).",
+    chacras: "Papa chakrakuna", rad: "Chaki wayra, mana wayrayuq: qasa masmi kanqa uraykunachaw.",
     minima: "Kanan chakay", hora: "", alt: "Altun", hum: "Humedad", viento: "Wayra",
     gfs: "GFS (27 km) ninman", dif: "mapayku (3 km) markaykipa urqunkunata rikan",
     compartir: "WhatsApp-wan willay", pueblo: "Marka", nivel: "Qasa", tmin: "°C", horaCol: "Hora",
@@ -63,6 +65,7 @@ const TXT = {
 let LANG = "es", S, ort_session, R = null, seleccion = null, mapa, capa;
 const $ = (s) => document.querySelector(s);
 const t = (k) => TXT[LANG][k];
+const f1 = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1);   // evita "-0.0"
 
 // ---------- utilidades de tiempo (strings 'YYYYMMDDHH' en UTC) ----------
 const aFecha = (s) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(8, 10)));
@@ -219,33 +222,52 @@ function curvaSVG(k) {
 function mostrarFicha(k, nombre) {
   seleccion = { k, nombre };
   if (!k) return;
-  const titulo = nombre || `${k.lat.toFixed(2)}°, ${k.lon.toFixed(2)}°`;
+  const titulo = nombre ? `${t("chacras")} ${nombre} · ${Math.round(k.dem)} m` : `${k.lat.toFixed(2)}°, ${k.lon.toFixed(2)}° · ${Math.round(k.dem)} m`;
   const gfsMin = Math.min(...k.curvaGFS);
+  const radiacion = k.nivel >= 1 && k.rh < 60 && k.viento < 2;
   const cuerpo = k.nivel < 0 ? `<p>${t("fuera")}</p>` : `
     <div class="nivel n${k.nivel}">${t("niveles")[k.nivel]} <small>(${t("rangos")[k.nivel]})</small></div>
+    ${radiacion ? `<p class="rad">${t("rad")}</p>` : ""}
     <ul class="acciones">${t("acciones")[k.nivel].map((s) => `<li>${s}</li>`).join("")}</ul>`;
   $("#ficha").innerHTML = `
     <h2>${titulo}</h2>
-    <p class="grande">${t("minima")}: <b>${k.tmin.toFixed(1)} °C</b> ${t("hora")} ${horaLima(k.hora)}</p>
+    <p class="grande">${t("minima")}: <b>${f1(k.tmin)} °C</b> ${t("hora")} ${horaLima(k.hora)}</p>
     ${cuerpo}
-    <p class="compara">${t("gfs")} <b>${gfsMin.toFixed(1)} °C</b>; ${t("dif")}.</p>
+    <p class="compara">${t("gfs")} <b>${f1(gfsMin)} °C</b>; ${t("dif")}.</p>
     ${curvaSVG(k)}
     <p class="datos">${t("alt")}: ${Math.round(k.dem)} m · ${t("hum")}: ${Math.round(k.rh)}% · ${t("viento")}: ${k.viento.toFixed(1)} m/s</p>
     ${k.nivel >= 0 ? `<a class="boton" target="_blank" rel="noopener" href="${enlaceWhatsApp(k, titulo)}">${t("compartir")}</a>` : ""}`;
 }
 
+const SEMAFORO = ["🟢", "🟡", "🟠", "🔴"];
 function enlaceWhatsApp(k, titulo) {
-  const msg = `Qasa · ${titulo}: ${t("niveles")[k.nivel]}. ${t("minima")} ${k.tmin.toFixed(1)} °C ${t("hora")} ${horaLima(k.hora)}. ${t("acciones")[k.nivel][0]}`;
+  const msg = `${SEMAFORO[k.nivel]} Qasa · ${titulo}\n${t("niveles")[k.nivel]}: ${t("minima").toLowerCase()} ${f1(k.tmin)} °C ${t("hora")} ${horaLima(k.hora)}.\n` +
+    t("acciones")[k.nivel].slice(0, 3).map((s) => `• ${s}`).join("\n");
   return "https://wa.me/?text=" + encodeURIComponent(msg);
 }
 
+// Chacras de papa alrededor de un pueblo: celdas entre 3 300 y 3 900 m a ~8 km o menos.
+// Se toma la más fría: la alerta avisa por la chacra más expuesta de la zona.
+const PAPA_MIN = 3300, PAPA_MAX = 3900;
+function chacraPapa(lat, lon) {
+  const c0 = celdaMasCercana(lat, lon); if (!c0) return null;
+  let peor = null;
+  for (let r = Math.max(c0.r - 3, 0); r <= Math.min(c0.r + 3, NY - 1); r++)
+    for (let c = Math.max(c0.c - 3, 0); c <= Math.min(c0.c + 3, NX - 1); c++) {
+      const k = R.get(r, c);
+      if (k.dem >= PAPA_MIN && k.dem <= PAPA_MAX && (!peor || k.tmin < peor.tmin)) peor = k;
+    }
+  return peor;
+}
+const celdaPueblo = ([, la, lo, alt]) => chacraPapa(la, lo) || celdaMasCercana(la, lo, alt);
+
 function tablaPueblos() {
   $("#tabla thead").innerHTML = `<tr><th>${t("pueblo")}</th><th>${t("nivel")}</th><th>${t("tmin")}</th><th>${t("horaCol")}</th></tr>`;
-  const filas = PUEBLOS.map(([n, la, lo, alt]) => [n, celdaMasCercana(la, lo, alt)]).filter(([, k]) => k)
+  const filas = PUEBLOS.map((p) => [p[0], celdaPueblo(p)]).filter(([, k]) => k)
     .sort((a, b) => a[1].tmin - b[1].tmin);
   $("#tabla tbody").innerHTML = filas.map(([n, k]) => `<tr data-p="${n}">
     <td>${n}</td><td><span class="chip n${Math.max(k.nivel, 0)}">${k.nivel < 0 ? "—" : t("niveles")[k.nivel]}</span></td>
-    <td>${k.tmin.toFixed(1)} °C</td><td>${horaLima(k.hora)}</td></tr>`).join("");
+    <td>${f1(k.tmin)} °C</td><td>${horaLima(k.hora)}</td></tr>`).join("");
   document.querySelectorAll("#tabla tbody tr").forEach((tr) => tr.onclick = () => elegirPueblo(tr.dataset.p));
 }
 
@@ -256,7 +278,7 @@ function leyenda() {
 function elegirPueblo(nombre) {
   const p = PUEBLOS.find((x) => x[0] === nombre); if (!p) return;
   $("#lugar").value = nombre;
-  const k = celdaMasCercana(p[1], p[2], p[3]);
+  const k = celdaPueblo(p);
   mapa.setView([k.lat, k.lon], 11);
   marcar(k); mostrarFicha(k, nombre);
 }
@@ -277,8 +299,8 @@ async function correr(usarEjemplo) {
   try {
     let gfs, noche, origen;
     if (usarEjemplo) {
-      gfs = S.ejemplo; noche = [aFecha("2024072823"), aFecha("2024072912")];
-      origen = "Ejemplo: noche fría real del 28 al 29 de julio de 2024 (GFS del test de Kaggle).";
+      gfs = S.ejemplo; noche = [aFecha("2024080123"), aFecha("2024080212")];
+      origen = "Ejemplo: noche fría real del 1 al 2 de agosto de 2024 (GFS del test de Kaggle).";
     } else {
       estado.textContent = "Bajando el pronóstico GFS de Open-Meteo…";
       gfs = await bajarGFS(); noche = nocheObjetivo(new Date());
@@ -288,13 +310,13 @@ async function correr(usarEjemplo) {
     const t0 = performance.now();
     R = analizar(await correrModelo(gfs, noche));
     const seg = ((performance.now() - t0) / 1000).toFixed(1);
-    estado.innerHTML = `${origen} Modelo listo en ${seg} s. ${usarEjemplo ? '<button id="vivo">Ver pronóstico de hoy</button>' : '<button id="demo">Ver ejemplo (noche fría de julio)</button>'}`;
+    estado.innerHTML = `${origen} Modelo listo en ${seg} s. ${usarEjemplo ? '<button id="vivo">Ver pronóstico de hoy</button>' : '<button id="demo">Ver ejemplo (noche fría de agosto 2024)</button>'}`;
     const b = $("#vivo") || $("#demo"); b.onclick = () => correr(!usarEjemplo);
     dibujarCapa(); tablaPueblos();
-    elegirPueblo(seleccion?.nombre || document.querySelector("#tabla tbody tr")?.dataset.p);
+    elegirPueblo(seleccion?.nombre || "Carhuaz");
   } catch (e) {
     console.error(e);
-    estado.innerHTML = `No pudimos bajar el pronóstico de hoy (${e.message}). <button id="demo">Ver ejemplo (noche fría de julio)</button>`;
+    estado.innerHTML = `No pudimos bajar el pronóstico de hoy (${e.message}). <button id="demo">Ver ejemplo (noche fría de agosto 2024)</button>`;
     $("#demo").onclick = () => correr(true);
   }
 }

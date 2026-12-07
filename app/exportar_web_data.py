@@ -8,7 +8,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 norm = np.load(RAIZ / "models" / "norm.npz")
 te = np.load(RAIZ / "data" / "test.npz")
 t = te["times"].astype(str)
-i0, i1 = list(t).index("2024072820"), list(t).index("2024072918")   # noche fría de julio
+i0, i1 = list(t).index("2024080120"), list(t).index("2024080218")   # noche fría de julio
 ej_t, ej_X = t[i0:i1 + 1], te["X"][i0:i1 + 1]
 assert len(ej_t) == i1 - i0 + 1
 
