@@ -1,6 +1,6 @@
 # Reporte del producto · Andes Coders
 
-**Integrantes:** Lucia Gil, Johana Mamani, Ashley L. S., Xiome Maryorith Carbajal Quispe
+**Integrantes:** Lucia Gil, Johana Mamani, Ashley Lobaton, Xiome Carbajal
 **Producto:** Qasa, alerta de heladas para papa en Carhuaz y Recuay · [link de la web] · también corre en local (ver README)
 **Video pitch:** [link]
 
