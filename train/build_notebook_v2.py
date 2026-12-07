@@ -157,6 +157,7 @@ for seed in SEEDS:
     torch.save(m.state_dict(), f'models/modelo_v2_s{seed}.pt')
     preds.append(predecir(m, Wte, tte, norm_f))
 P = np.mean(preds, 0)
+P[..., 0] = np.clip(P[..., 0], 0, 100)   # la humedad real va de 0 a 100 %
 print(P.shape)"""),
 ("code", """sample = pd.read_csv(find('sample_submission.csv'))
 pos = {k: i for i, k in enumerate(tte)}

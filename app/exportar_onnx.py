@@ -32,7 +32,9 @@ class Ensamble(nn.Module):
         x = (x - self.mu) / self.sd
         hf = h.float()
         anom = torch.stack([red(x, hf) for red in self.modelos]).mean(0)
-        return self.clim[h] + anom * self.asd
+        y = self.clim[h] + anom * self.asd
+        rh = y[..., :1].clamp(0, 100)             # la humedad real va de 0 a 100 %
+        return torch.cat([rh, y[..., 1:]], -1)
 
 
 def main():

@@ -85,4 +85,6 @@ class ModeloAndes:
             h = torch.tensor(horas[s:s + bs], dtype=torch.long, device=self.dev)
             ys = [self.clim[h] + m(x, h.float()) * self.asd for m in self.modelos]
             salidas.append(torch.stack(ys).mean(0).cpu().numpy())
-        return np.concatenate(salidas)
+        P = np.concatenate(salidas)
+        P[..., 0] = np.clip(P[..., 0], 0, 100)   # la humedad real va de 0 a 100 %
+        return P
