@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qasa · Alerta de heladas · Cordillera Blanca</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="marca">
+    <h1>Qasa</h1>
+    <p>Alerta de heladas para tu chacra · Callejón de Huaylas y Conchucos</p>
+  </div>
+  <div class="idioma" role="group" aria-label="Idioma">
+    <button data-lang="es" class="activo">Español</button>
+    <button data-lang="qu">Runasimi</button>
+  </div>
+</header>
+
+<main>
+  <section id="estado" class="estado">Cargando el modelo…</section>
+
+  <section class="controles">
+    <label for="lugar" data-t="elige">Elige tu pueblo o toca el mapa</label>
+    <select id="lugar"></select>
+  </section>
+
+  <div class="layout">
+    <section id="mapa" aria-label="Mapa de riesgo de helada"></section>
+
+    <section id="ficha" class="ficha">
+      <p class="vacio" data-t="toca">Toca el mapa o elige tu pueblo para ver el pronóstico de tu zona.</p>
+    </section>
+  </div>
+
+  <section class="leyenda" id="leyenda"></section>
+
+  <section class="resumen">
+    <h2 data-t="resumen">Esta noche, pueblo por pueblo</h2>
+    <table id="tabla"><thead></thead><tbody></tbody></table>
+  </section>
+
+  <section class="como">
+    <h2 data-t="como">¿Cómo funciona?</h2>
+    <ol>
+      <li>Bajamos el pronóstico global <b>GFS</b> (celdas de 27 km) de Open-Meteo, directo desde tu celular.</li>
+      <li>Nuestro modelo de IA, entrenado en la Hackathon IA PUCP 2026 con datos del modelo físico WRF, lo convierte en un mapa de <b>3 km</b> que sí ve los valles y las punas.</li>
+      <li>Buscamos la temperatura más baja de la noche en cada zona entre 2 500 y 4 100 msnm, donde se siembra.</li>
+    </ol>
+    <p class="nota">Niveles de helada según SENAMHI: bajo (0 a 3 °C), moderado (−3 a 0 °C), alto (menos de −3 °C). Es un pronóstico: úsalo como apoyo, no como certeza.</p>
+  </section>
+</main>
+
+<footer>Andes Coders · Hackathon IA PUCP 2026 · Datos: GFS vía Open-Meteo, relieve y entrenamiento con la data oficial de Kaggle</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
