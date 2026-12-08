@@ -16,19 +16,20 @@ Una red convolucional de *downscaling* que **corrige un punto de partida físico
    - **Encoder:** procesa la grilla gruesa.
    - **Paso a 3 km:** `grid_sample` lleva sus rasgos a las coordenadas reales de la grilla WRF (70×35).
    - **Decoder residual:** combina esos rasgos con el relieve (DEM) y predice cuánto corregir.
-3. **Ensamble:** se promedian varias semillas.
+3. **Ensamble:** se promedian varias semillas de cada familia.
+4. **Mezcla final (envío de Kaggle):** 30 % v4 (lo descrito arriba, horas t−3…t+3, 10 semillas) + 10 % v3 (horas t−2…t, 5 semillas) + 20 % v1 (CNN del starter sobre la climatología, 10 semillas) + 20 % fut (v3 con horas futuras, 3 semillas) + 20 % skip (v3 que recibe también el GFS interpolado al final de la red, 1 semilla). Mezclar modelos que se equivocan distinto mejora el resultado.
 
 Validamos con un corte temporal tipo "mes siguiente" (entrenamos hasta mayo y evaluamos junio), nunca con un split aleatorio. Probamos variantes en GPU (ancho de la red, decoder residual, ventana de horas, épocas) y nos quedamos con la mejor.
 
 | | |
 |---|---|
-| Arquitectura | Punto de partida GFS→3 km + sesgo por hora; CNN encoder → `grid_sample` a 3 km → decoder residual con DEM; ventana t−3…t+3; ensamble de semillas |
+| Arquitectura | Punto de partida GFS→3 km + sesgo por hora; CNN encoder → `grid_sample` a 3 km → decoder residual con DEM; ensamble de semillas. Envío final: mezcla de 5 familias (v4 30 %, v3 10 %, v1 20 %, fut 20 %, skip 20 %) |
 | Parámetros / tamaño de los pesos | ~1,25 M parámetros por modelo (5 MB); 10 semillas en Kaggle. La web usa 5 semillas en un solo ONNX de 26 MB, con la normalización y el promedio dentro del grafo |
-| Score en el leaderboard público | **0.49368** (modelo v4, el que usa el producto). Una mezcla de v4, v3 y v1 llegó a 0.49897 |
+| Score en el leaderboard público | **0.49870** (envío final, la mezcla). El v4 solo, que corre en la web, saca 0.49368 |
 | Score en tu validación local | ~0.375 en junio con un modelo (el v1 del starter daba ~0.336) |
 | Tiempo de inferencia y hardware | ~10 s para toda la noche (14 horas) en el navegador (ONNX Runtime Web, WASM, en un worker); la primera vez un poco más porque descarga el modelo |
 
-Notebook reproducible: `train/submission_notebook.ipynb` (modelo v4; genera los pesos `models/modelo_v4_s*.pt`, `models/norm_v4.npz` y `submission_v4.csv`). La exportación a la web está en `app/exportar_onnx_v4.py` y se verifica contra PyTorch.
+Notebook reproducible: `train/submission_notebook.ipynb` genera el `submission.csv` del envío final y lo compara con el archivo enviado a Kaggle. Usa los pesos de `models/` o, con `ENTRENAR = True`, vuelve a entrenar (scripts en `train/mezcla/`; el v4 con `train/notebook_v4_kaggle.ipynb`). La web corre el v4, exportado a ONNX con `app/exportar_onnx_v4.py` y verificado contra PyTorch.
 
 ## 2. ¿Para quién es y qué problema le resuelve?
 
@@ -69,7 +70,7 @@ Qasa es para **las familias que viven de la tierra y de los animales en la Cordi
 ## 5. ¿Cómo usa el producto la salida de tu modelo?
 
 1. **GFS:** el navegador baja de Open-Meteo el pronóstico GFS actual en la misma grilla de la competencia (17×13, 4 variables, por hora) y lo guarda en caché 1 hora.
-2. **Modelo:** arma las ventanas t−3…t+3 y corre **el mismo modelo v4 de Kaggle**, exportado a ONNX (5 semillas). Corre en un worker, así la pantalla no se congela. Devuelve los mapas de 3 km de RH, T, U y V para cada hora de la noche (18:00 a 07:00 de Lima).
+2. **Modelo:** arma las ventanas t−3…t+3 y corre **el v4 de Kaggle**, la familia principal de nuestra mezcla, exportado a ONNX (5 semillas). En el navegador corre solo el v4 para que sea liviano (26 MB, unos 10 s). Corre en un worker, así la pantalla no se congela. Devuelve los mapas de 3 km de RH, T, U y V para cada hora de la noche (18:00 a 07:00 de Lima).
 3. **Alerta:** por celda calcula la mínima de la noche, su hora y el nivel de helada (SENAMHI: leve 0 a 3 °C, moderada −3 a 0 °C, fuerte < −3 °C). Con la humedad y el viento de esa hora marca la helada por radiación.
 4. **Producto:**
    - **Agricultor y pastor:** semáforo de su zona, curva de la noche (Qasa 3 km vs. GFS 27 km), consejos por nivel, PDF y alerta de WhatsApp.

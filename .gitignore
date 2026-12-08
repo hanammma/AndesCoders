@@ -23,3 +23,5 @@ kaggle.json
 # Envíos a Kaggle (se mandan por el chat, no van al repo)
 entregas/
 .env*.local
+trabajo/
+submission.csv

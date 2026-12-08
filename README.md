@@ -84,9 +84,7 @@ Web (agricultor · pastor · municipalidad) + WhatsApp + PDF + panel de reportes
   - Una red convolucional con decoder residual corrige ese punto de partida mirando el GFS de *t−3* a *t+3* y el relieve (DEM).
   - La versión de la web promedia 5 semillas, exportadas a ONNX (26 MB). La normalización y el promedio van dentro del grafo.
 - **Validación:** corte temporal (se entrena hasta mediados de junio y se valida en la 2.ª quincena), nunca con un split aleatorio.
-- **Resultados en Kaggle (público):**
-  - mejor envío, una mezcla de variantes: **0,499**, alrededor de 50 % menos error que la climatología;
-  - modelo v4 que corre en la web: **0,49368**.
+- **Envío final en Kaggle:** una mezcla de 5 familias de modelos (30 % v4, 10 % v3, 20 % v1, 20 % fut, 20 % skip) con **0,49870** en el público. Se reproduce con `train/submission_notebook.ipynb`, que la verifica contra el archivo enviado. La web corre el v4, que es la familia principal de la mezcla y saca **0,49368** solo.
 - **Datos:** solo la data oficial de la competencia. Los reportes de la comunidad no se usan para entrenar; sirven para validar.
 - **Velocidad:** unos 10 s para toda la noche en el navegador; la primera vez un poco más, porque descarga el modelo.
 
@@ -99,8 +97,8 @@ Web (agricultor · pastor · municipalidad) + WhatsApp + PDF + panel de reportes
 │   ├── lib/                ← motor del modelo (motor.js), mensajes de WhatsApp, consejos, datos (Supabase)
 │   ├── public/modelo.onnx  ← el modelo que corre en el navegador
 │   └── supabase/           ← esquema SQL: tablas, vistas públicas, permisos (RLS) y fotos
-├── train/                  ← notebooks de entrenamiento (v2 a v5, en Kaggle con GPU)
-├── models/                 ← pesos en PyTorch y normalización (norm_v4.npz)
+├── train/                  ← submission_notebook.ipynb (envío final) + notebooks v1 a v5 y scripts de la mezcla (train/mezcla/)
+├── models/                 ← pesos en PyTorch de las 5 familias (models/ y models/mezcla/)
 ├── app/                    ← Python: descarga del GFS, modelo, exportación a ONNX, ejemplo de punta a punta
 ├── entregas/               ← notebook final y archivos enviados a Kaggle, capturas
 ├── REPORTE_PRODUCTO.md     ← reporte del producto (6 preguntas)
@@ -141,8 +139,8 @@ pip install -r requirements.txt
 ```
 
 1. Baja la data oficial a `data/` (`kaggle competitions download -c hackathon-ia-pucp-2026`).
-2. Corre el notebook de `train/` en Kaggle o Colab con GPU T4.
-3. Los pesos quedan en `models/`.
+2. Corre `train/submission_notebook.ipynb` desde la raíz del repositorio. Con `ENTRENAR = False` carga los pesos de `models/` y arma el `submission.csv` final en unos 10 minutos en CPU; con `ENTRENAR = True` vuelve a entrenar.
+3. El v4 se entrena con `train/notebook_v4_kaggle.ipynb` (GPU T4) y sus pesos quedan en `models/`.
 4. Para llevarlos a la web: `python app/exportar_onnx_v4.py`, que genera `qasa-web/public/modelo.onnx` y lo verifica contra PyTorch.
 
 ### Ejemplo en Python
