@@ -171,7 +171,7 @@ export async function ingresarMunicipal(correo, clave) {
 export async function crearCuentaMunicipal({ correo, clave, codigo, nombre, cargo, distrito }) {
   const c = nube();
   if (!c) {
-    if (codigo.trim().toUpperCase() !== CODIGO_LOCAL) fallo(`Código no válido. En el modo de prueba usa ${CODIGO_LOCAL}.`);
+    if (codigo.replace(/[\s-]/g, "").toUpperCase() !== CODIGO_LOCAL) fallo(`Código no válido. En el modo de prueba usa ${CODIGO_LOCAL}.`);
     const p = { id: uid(), rol: "municipal", correo, nombre, cargo, distrito }; escribir(L.muni, p); return p;
   }
   const { data: { session } } = await c.auth.getSession();
@@ -179,7 +179,7 @@ export async function crearCuentaMunicipal({ correo, clave, codigo, nombre, carg
   const r = await c.auth.signUp({ email: correo, password: clave });
   if (r.error) fallo(r.error);
   if (!r.data.session) fallo("Revisa tu correo para confirmar la cuenta y luego ingresa.");
-  const { error } = await c.rpc("activar_municipal", { p_codigo: codigo, p_nombre: nombre, p_cargo: cargo });
+  const { error } = await c.rpc("activar_municipal", { p_codigo: codigo.replace(/[\s-]/g, ""), p_nombre: nombre, p_cargo: cargo });
   if (error) fallo(error.message.includes("Código") ? "Código no válido." : error);
   return await perfilMunicipal();
 }

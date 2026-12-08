@@ -59,10 +59,13 @@ function Acceso({ onListo }) {
             {campo("correo", "Correo", { ancho: 1, input: { type: "email", autoComplete: "email", required: true } })}
             {campo("clave", "Contraseña", { ancho: 1, input: { type: "password", autoComplete: crear ? "new-password" : "current-password", required: !local } })}
             {crear && local && <div className="sm:col-span-2"><label htmlFor="m-dist" className="etiqueta">Distrito</label><ElegirPueblo id="m-dist" valor={f.distrito} onChange={(d) => setF({ ...f, distrito: d })} /></div>}
-            {crear && campo("codigo", "Código de activación del distrito", { ancho: 1, input: { autoCapitalize: "characters", placeholder: local ? "En modo de prueba: QASA2026" : "8 letras y números" } })}
+            {crear && campo("codigo", "Código de tu municipalidad", { ancho: 1, input: { autoCapitalize: "characters", placeholder: local ? "En modo de prueba: QASA2026" : "Ej. 7BF1 75A5" } })}
           </div>
+          {crear && <p className="mt-2 text-sm opacity-75">Cada municipalidad tiene un código de 8 letras y números que le entrega el equipo de Qasa. El código dice de qué distrito eres, así solo ves los reportes de tu zona.</p>}
+          {!crear && <p className="mt-3 text-sm opacity-75">¿Primera vez? Elige <b>Crear cuenta</b> con el código de tu municipalidad.</p>}
           {error && <p role="alert" className="mt-4 rounded-2xl bg-[#fdecee] px-4 py-2.5 text-[#5c1019]">{error}</p>}
           <button className="boton mt-5 w-full" disabled={enviando}>{enviando ? "Un momento…" : crear ? "Crear cuenta y activar" : "Ingresar"}</button>
+          <p className="mt-4 border-t border-black/10 pt-3 text-sm opacity-80">¿Eres agricultor o pastor? No necesitas cuenta: <a href="/reportar" className="font-semibold text-hoja underline underline-offset-2">reporta aquí</a>.</p>
         </form>
       }>
       <p className="max-w-[56ch] text-[17px] text-white/85">
