@@ -1,139 +1,178 @@
-# Hackathon IA PUCP 2026 · Repositorio base
+# Qasa · Alerta de heladas para la Cordillera Blanca
 
-**DSC PUCP × Grupo de Inteligencia Artificial PUCP (IA-PUCP)**
+**Creado por Andes Coders** · Hackathon IA PUCP 2026
 
-Convierte el pronóstico global del clima (GFS, ~27 km) en mapas de alta resolución (3 km) de humedad, temperatura y viento para la Cordillera Blanca, y llévalo a un producto que le sirva a alguien real.
+> *Qasa* significa "helada" en quechua.
 
-> **Lleva tu modelo más allá de la métrica.**
+Qasa avisa **a las 5 p. m., para tu chacra y no para la provincia**, si esta noche va a helar, a qué hora hará más frío y qué hacer antes de que oscurezca. El aviso está en castellano y en runasimi, y se comparte por WhatsApp.
 
-Este repositorio es la **plantilla de tu equipo**: tiene la estructura, el starter del modelo y un ejemplo de producto que ya corre. Las reglas completas están en las **bases** y el detalle de cómo participar, en la **Guía del participante**. Si hay una contradicción, prevalecen las bases.
+Un modelo de inteligencia artificial convierte el pronóstico global del clima (GFS, celdas de 27 km) en un mapa de **3 km** de temperatura, humedad y viento. Ese mapa sí distingue el fondo del valle, la ladera y la puna. Además, Qasa reúne a la comunidad: agricultores y pastores reportan lo que ven y la municipalidad lo atiende desde un panel.
 
-## 0. Crea el repositorio de tu equipo
+- **Web:** https://qasa-ac.vercel.app
+- **Video pitch:** [agregar link]
+- **Reporte del producto:** [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md)
 
-1. Arriba a la derecha, haz clic en **Use this template → Create a new repository**.
-2. Créalo en la cuenta de un integrante, **público**, con el nombre que quieran.
-3. Agrega a los demás integrantes como colaboradores (*Settings → Collaborators*).
-4. Clónalo y trabaja ahí. La URL de ese repositorio es tu entregable B.
+---
 
-## Estructura
+## El problema
+
+En los Andes de Áncash, una sola noche de helada puede quemar la campaña de papa, oca y olluco, y debilitar a las crías de alpaca. En 2020, Carhuaz fue la provincia más golpeada: 6 heladas y 40,8 ha de cultivo afectadas (COER Áncash). Por las heladas de 2024, Corpapa estimó caídas de 30 % a 40 % en la papa de la sierra.
+
+Hoy el agricultor decide mirando el cielo o con un pronóstico de 27 km. Ese pronóstico da **una sola cifra** para un bloque que va del valle a la puna. Por ejemplo, en la noche del 1 al 2 de agosto de 2024 el GFS daba −3,5 °C para las chacras altas de Carhuaz. Qasa marcó 1,2 °C: helada leve, no fuerte.
+
+## Para quién es
+
+| Usuario | Qué recibe en Qasa |
+|---|---|
+| **Agricultor** | Semáforo de su pueblo para esta noche, la hora más fría, la curva hora por hora y qué hacer en la tarde, en la madrugada y en la mañana. Puede escucharlo en voz alta, descargarlo en PDF y reenviarlo por WhatsApp. |
+| **Pastor** | Lo mismo, con la zona de pastos altos (3 800 a 4 700 m) y consejos para alpacas, llamas y crías. |
+| **Municipalidad** | Tabla de los 21 pueblos ordenada por riesgo y filtrable por provincia, con las acciones del COE distrital. Un solo botón arma la alerta de WhatsApp bilingüe para los grupos de las comunidades. |
+| **Bomberos, Defensa Civil, Agencia Agraria** | Panel con los reportes de la comunidad, mapa con enlace directo a Google Maps ("Cómo llegar"), estados de atención y resumen por distrito. |
+
+## Qué hace Qasa (funciones)
+
+**Pronóstico**
+- **Mapa de riesgo de 3 km** para la noche (6 p. m. a 7 a. m.) en 21 pueblos de 13 provincias de Áncash.
+- **Por pueblo, la chacra más expuesta.** En agricultor busca, a unos 8 km a la redonda, la celda de chacra de papa (3 300 a 3 900 m) que más frío tendrá; en pastor busca la de puna (3 800 a 4 700 m).
+- **Niveles del SENAMHI:** leve (0 a 3 °C), moderada (−3 a 0 °C) y fuerte (menos de −3 °C).
+- **Curva de la noche** comparando Qasa 3 km con el GFS 27 km.
+- **Aviso de helada por radiación:** si el aire está seco y sin viento, la helada en el suelo puede ser más fuerte que la cifra.
+- **Asistente de consejos** según el nivel, el cultivo o el ganado.
+- **Noche de ejemplo** (1 al 2 de agosto de 2024, del test de Kaggle) por si no hay internet o para la demostración.
+
+**Comunidad (reportes)**
+- **Reportar sin cuenta.** Se puede marcar varias cosas a la vez (helada, daño en cultivo, animales, granizo, nevada, señales que anuncian frío, pedir apoyo) y agregar foto, ubicación y descripción. Si no hay señal, el reporte se guarda y se envía cuando vuelve.
+- **Los vecinos ven lo que se reporta en su distrito.** Ven la foto y el primer nombre solo si quien reporta lo permite, y pueden confirmar con "Yo también lo vi". El celular y la ubicación exacta nunca son públicos.
+- **Panel municipal** con código de activación por municipalidad. Tiene mapa de reportes, filtro por tipo, cambio de estado (nuevo, en atención, atendido), nota pública para los vecinos y botones para llamar, escribir por WhatsApp o ir con Google Maps.
+- **"Lo que dice la comunidad":** tabla por distrito y tipo de reporte, qué se daña más y en qué meses se reporta.
+- **Validación del modelo:** cada reporte guarda lo que Qasa pronosticó para ese pueblo esa noche, para comparar el pronóstico con lo que pasó en la chacra.
+
+**Acceso**
+- **Bilingüe:** toda la web, los PDF y los mensajes de WhatsApp en castellano y runasimi (quechua de Áncash).
+- **Pensado para el celular:** funciona en pantallas de 360 px, tiene modo oscuro, textos grandes y botón Escuchar.
+
+## Valor agregado
+
+1. **Ve el relieve.** 3 km en lugar de 27 km: corrige falsas alarmas del pronóstico global y detecta heladas en quebradas que el GFS no ve.
+2. **Habla de la chacra, no del pueblo.** Busca la altura donde está el cultivo o el ganado.
+3. **Dice qué hacer, a tiempo.** El aviso llega a las 5 p. m. con acciones concretas: regar ligero, cubrir, aporcar, guardar las crías.
+4. **En el idioma de la gente.** Alertas en castellano y runasimi, listas para los grupos de WhatsApp de las comunidades.
+5. **El modelo corre en el celular.** No hay servidor de IA que pagar ni que se caiga: el mismo modelo de Kaggle corre en el navegador.
+6. **Cierra el ciclo con la comunidad.** El agricultor reporta, el vecino confirma, la municipalidad atiende y responde, y cada reporte sirve para validar el pronóstico.
+7. **Cuida los datos.** No pide correo ni contraseña, la foto y el nombre se comparten solo con permiso, y el celular solo lo ve la municipalidad.
+
+## Cómo funciona
 
 ```text
-├── README.md               ← esta guía (reemplázala por la de tu producto al final)
-├── REPORTE_PRODUCTO.md     ← reporte que completa tu equipo
-├── requirements.txt
-├── data/                   ← aquí bajas la data de Kaggle (no se sube a GitHub)
-├── train/
-│   └── starter_notebook.ipynb   ← de la data oficial al submission.csv (score ≈ 0.40)
-├── models/                 ← pesos de tu modelo final
-└── app/                    ← tu producto
-    ├── gfs_forecast.py     ← descarga el pronóstico GFS en el formato de tu modelo
-    └── ejemplo_producto.py ← ejemplo de punta a punta: GFS → modelo → alerta de heladas
+Open-Meteo (GFS 17×13, 4 variables, por hora)
+        │  se descarga en el navegador; caché de 1 hora
+        ▼
+Modelo Qasa (ONNX Runtime Web, en un worker para no congelar la pantalla)
+        │  mapa 70×35 de 3 km: humedad, temperatura y viento, cada hora de la noche
+        ▼
+Alerta por celda: mínima, hora más fría, nivel SENAMHI, helada por radiación
+        ▼
+Web (agricultor · pastor · municipalidad) + WhatsApp + PDF + panel de reportes (Supabase)
 ```
 
-## 1. Baja la data (desde Kaggle)
+### El modelo
 
-La data **no está en este repositorio** (pesa más de lo que GitHub acepta). Bájala desde la pestaña *Data* de la competencia o con la API de Kaggle, desde la raíz del repositorio:
+- **Arquitectura:**
+  - Parte del GFS de la hora *t* llevado a 3 km, más el sesgo medio WRF−GFS por hora y por píxel.
+  - Una red convolucional con decoder residual corrige ese punto de partida mirando el GFS de *t−3* a *t+3* y el relieve (DEM).
+  - La versión de la web promedia 5 semillas, exportadas a ONNX (26 MB). La normalización y el promedio van dentro del grafo.
+- **Validación:** corte temporal (se entrena hasta mediados de junio y se valida en la 2.ª quincena), nunca con un split aleatorio.
+- **Resultados en Kaggle (público):**
+  - mejor envío, una mezcla de variantes: **0,499**, alrededor de 50 % menos error que la climatología;
+  - modelo v4 que corre en la web: **0,49368**.
+- **Datos:** solo la data oficial de la competencia. Los reportes de la comunidad no se usan para entrenar; sirven para validar.
+- **Velocidad:** unos 10 s para toda la noche en el navegador; la primera vez un poco más, porque descarga el modelo.
 
-```bash
-pip install kaggle
-kaggle competitions download -c hackathon-ia-pucp-2026
-unzip hackathon-ia-pucp-2026.zip -d data/
+## Estructura del repositorio
+
+```text
+├── qasa-web/               ← el producto: Next.js 15 + React 19 + Tailwind 4
+│   ├── app/                ← páginas: inicio, agricultor, pastor, municipalidad, reportar, panel, empezar
+│   ├── components/         ← mapa (Leaflet), asistente, vecinos, resumen de la comunidad, idioma…
+│   ├── lib/                ← motor del modelo (motor.js), mensajes de WhatsApp, consejos, datos (Supabase)
+│   ├── public/modelo.onnx  ← el modelo que corre en el navegador
+│   └── supabase/           ← esquema SQL: tablas, vistas públicas, permisos (RLS) y fotos
+├── train/                  ← notebooks de entrenamiento (v2 a v5, en Kaggle con GPU)
+├── models/                 ← pesos en PyTorch y normalización (norm_v4.npz)
+├── app/                    ← Python: descarga del GFS, modelo, exportación a ONNX, ejemplo de punta a punta
+├── entregas/               ← notebook final y archivos enviados a Kaggle, capturas
+├── REPORTE_PRODUCTO.md     ← reporte del producto (6 preguntas)
+└── GUION_VIDEO.md          ← guion del video pitch
 ```
 
-| Archivo | Contenido |
-|---|---|
-| `train.npz` | `X` (2935, 17, 13, 4) GFS · `Y` (2935, 70, 35, 4) WRF · `times` — 18 feb a 30 jun 2024 |
-| `test.npz` | `X` (792, 17, 13, 4) · `times` — 2 jul a 4 ago 2024 (sin `Y`: eso es lo que predices) |
-| `static.npz` | `dem` (70, 35) en metros y las coordenadas de ambas grillas |
-| `sample_submission.csv` | Formato de envío, lleno con la climatología (score 0) |
+## Cómo ejecutarlo
 
-**Convenciones**
+### La web (producto)
 
-- Variables, en este orden: `RH` (%), `T` (K), `U` (m/s), `V` (m/s).
-- GFS 17×13: **fila 0 = norte**. WRF y DEM 70×35: **fila 0 = sur**. Columna 0 = oeste en ambas.
-- `times` en formato `YYYYMMDDHH` y en **UTC** (hora de Perú = UTC − 5).
-- Valida con un corte temporal (por ejemplo, las últimas 2 semanas de junio). **Nunca** con un split aleatorio.
-
-## 2. Entrena tu modelo (`train/`)
+Necesitas Node.js 18 o más.
 
 ```bash
-python -m venv .venv && source .venv/bin/activate   # en Windows: .venv\Scripts\activate
+cd qasa-web
+npm install
+npm run dev
+```
+
+Abre http://localhost:3000. Sin más configuración, los reportes se guardan en el propio navegador (modo local).
+
+Para usar la base de datos compartida:
+1. Crea un proyecto en Supabase.
+2. Corre `qasa-web/supabase/esquema.sql` en el SQL Editor.
+3. Crea `qasa-web/.env.local` con:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://TU-PROYECTO.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=tu_clave_publica
+```
+
+Los códigos de activación de las municipalidades no están en el repositorio: se cargan aparte en la base de datos.
+
+### Entrenar el modelo
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-jupyter notebook train/starter_notebook.ipynb
 ```
 
-El starter carga la data de `data/`, valida con la métrica oficial, entrena una CNN chica con el relieve, genera `submission.csv` y guarda los pesos en `models/modelo.pt`. También corre en Kaggle (pestaña *Code* de la competencia, con *GPU T4*) o en Google Colab.
+1. Baja la data oficial a `data/` (`kaggle competitions download -c hackathon-ia-pucp-2026`).
+2. Corre el notebook de `train/` en Kaggle o Colab con GPU T4.
+3. Los pesos quedan en `models/`.
+4. Para llevarlos a la web: `python app/exportar_onnx_v4.py`, que genera `qasa-web/public/modelo.onnx` y lo verifica contra PyTorch.
 
-Úsalo como punto de partida: tu versión final debe quedar en `train/` como un **notebook reproducible** que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final.
-
-## 3. Construye tu producto (`app/`)
-
-Tu producto usa **el mismo modelo** con el que compites en Kaggle, alimentado con el pronóstico GFS de Open-Meteo. Alrededor puedes agregar lo que quieras: LLMs, traducción, alertas, otras fuentes de datos.
-
-```python
-from gfs_forecast import get_gfs_forecast, make_windows
-
-X, times = get_gfs_forecast(forecast_hours=48, cache_path="gfs_cache.npz")
-# X: (horas, 17, 13, 4) = RH (%), T (K), U, V (m/s) · times en UTC
-Xw, tw = make_windows(X, times)   # (horas, 3, 17, 13, 4) = [t-2, t-1, t]
-# normaliza igual que en tu entrenamiento y pásalo a tu modelo
-
-# Fechas pasadas (opcional, solo para el producto):
-Xp, tp = get_gfs_forecast(start_date="2026-07-01", end_date="2026-07-07")
-```
-
-Prueba el ejemplo de punta a punta (necesita `data/static.npz`):
+### Ejemplo en Python
 
 ```bash
 python app/ejemplo_producto.py
 ```
 
-Genera `app/salidas/alerta_heladas.png`. Luego reemplaza la función `predecir()` por tu modelo, cargando los pesos de `models/`, y construye tu producto sobre esa base (o reemplázalo por completo).
+Hace el mismo flujo que la web (GFS → modelo → mapa de riesgo) y guarda la imagen en `app/salidas/`.
 
-**Usa caché.** Cada descarga de la grilla completa cuenta como ~221 llamadas al plan gratis de Open-Meteo (5,000 por hora). Guarda el resultado y refréscalo cada 1 a 6 horas; no descargues en cada consulta del usuario.
+## Limitaciones y próximos pasos
 
-**Regla de datos:** `gfs_forecast.py` es solo para el producto. Para entrenar y para la submission de Kaggle solo se puede usar la data oficial de la competencia.
+- **El viento es lo más difícil de predecir**, y lo decimos. A 3 km, una hondonada de 200 m todavía no se ve.
+- **La "verdad" del entrenamiento es el modelo WRF**, no estaciones. Falta validar con estaciones del SENAMHI y con los reportes de la comunidad.
+- **Los textos en runasimi** deben revisarlos hablantes de Áncash.
+- **Con más tiempo:**
+  - envío automático por WhatsApp o SMS a las 5 p. m.;
+  - audio en quechua para la radio local;
+  - umbrales por cultivo y etapa;
+  - ajustar el modelo con los reportes validados.
 
-## 4. Lo que debe tener tu repositorio al entregar
+## Equipo · Andes Coders
 
-- [ ] `README.md` reescrito para tu producto: qué hace y para quién, cómo instalarlo y ejecutarlo en pocos pasos, el link al video pitch y los integrantes del equipo.
-- [ ] **Un notebook reproducible de entrenamiento** en `train/` que, corrido de principio a fin solo con la data oficial, entrene tu modelo y genere el `submission.csv` de tu submission final. Fija las semillas, usa rutas relativas y déjalo con las salidas guardadas. Debe poder correr en Kaggle o Colab. Con nombre `submission_notebook.ipynb`
-- [ ] **Los pesos del modelo** en `models/`. Guarda solo los pesos, no el estado del optimizador. Si aun así pasan de 100 MB (el límite de GitHub), súbelos a Google Drive o Hugging Face, con acceso para cualquiera con el link, y pon el link en el README.
-- [ ] El código del producto en `app/`, que carga **esos mismos pesos**.
-- [ ] `requirements.txt` con las versiones de las librerías que usaste.
-- [ ] Ninguna clave de API en el código: usa variables de entorno.
-- [ ] `REPORTE_PRODUCTO.md` completo (ver abajo).
+Estudiantes de la PUCP en la Hackathon IA PUCP 2026. Somos un equipo versátil que une la ingeniería industrial y las telecomunicaciones para innovar frente a las heladas.
 
-### El reporte del producto
-
-Completa `REPORTE_PRODUCTO.md` respondiendo sus 6 preguntas, de forma breve:
-
-1. ¿Qué modelo o arquitectura usaron?
-2. ¿Para quién es y qué problema le resuelve?
-3. ¿Cuál es la propuesta de valor del producto?
-4. ¿Por qué tu producto es diferente a algo usual?
-5. ¿Cómo usa el producto la salida de tu modelo?
-6. Limitaciones y próximos pasos.
-
-El jurado lo lee durante la preselección: es la forma más rápida de que entienda tu solución antes de ver el video.
-
-## Fechas clave (hora de Lima)
-
-| Hito | Fecha |
-|---|---|
-| Cierre de inscripciones | lun 7 dic, 23:59 |
-| **Cierre de Kaggle y entregables** | **mar 8 dic, 23:59** |
-| Anuncio de finalistas | jue 10 dic |
-| Final presencial | sáb 12 dic, 2:00–5:00 p. m., auditorio de FACI (PUCP) |
+- **Lucia Gil**
+- **Johana Mamani**
+- **Ashley Lobaton**
+- **Xiome Carbajal**
 
 ## Referencia
 
 Carhuancho, C., Villanueva, E., Yarlequé, C., Principe, R. E., & Castromonte, M. (2025). *Generating high-resolution climate data in the Andes using artificial intelligence: A lightweight alternative to the WRF model.* Artificial Intelligence in Geosciences, 6, 100143. https://doi.org/10.1016/j.aiig.2025.100143
 
-La data de esta competencia fue reprocesada para el reto: no compares tus resultados con las métricas del paper.
-
-## Contacto
-
-DSC PUCP · dsc.pucp@gmail.com · Daniel Malca, organizador · daniel.malca@pucp.edu.pe
-
-Dudas sobre la data o las reglas: en el grupo de participantes.
+Datos del clima: Open-Meteo (GFS). Mapas: © OpenStreetMap, © OpenTopoMap.
