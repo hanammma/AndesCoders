@@ -28,10 +28,8 @@ function mapaCanvas(R, puntos) {
   return { url: cv.toDataURL("image/png"), puntos: puntos.map((p) => ({ ...p, xy: pos(p.lat, p.lon) })) };
 }
 
-export async function descargarReporte({ R, filas, ambito, url }) {
-  const { jsPDF } = await import("jspdf");
-  const doc = new jsPDF({ unit: "mm", format: "a4" });
-  const W = 210, H = 297, M = 14, max = filas.reduce((m, f) => Math.max(m, f.nivel), 0);
+const W = 210, H = 297, M = 14;
+function herramientas(doc) {
   const fill = (c) => doc.setFillColor(...c), color = (c) => doc.setTextColor(...c), font = (st, sz) => { doc.setFont("helvetica", st); doc.setFontSize(sz); };
 
   function cabecera(sub) {
@@ -55,6 +53,15 @@ export async function descargarReporte({ R, filas, ambito, url }) {
   function titulo(txt, x, y, sz = 15) { color(TINTA); font("bold", sz); doc.text(t(txt), x, y); }
   function parrafo(txt, x, y, w, sz = 9.5, st = "normal") { color(TINTA); font(st, sz); const l = doc.splitTextToSize(t(txt), w); doc.text(l, x, y); return y + l.length * sz * 0.42; }
   function punto(n, x, y, r = 1.6) { fill(rgb(NIVELES[n].color)); doc.circle(x, y, r, "F"); }
+
+  return { fill, color, font, cabecera, pie, antetitulo, titulo, parrafo, punto };
+}
+
+export async function descargarReporte({ R, filas, ambito, url }) {
+  const { jsPDF } = await import("jspdf");
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const max = filas.reduce((m, f) => Math.max(m, f.nivel), 0);
+  const { fill, color, font, cabecera, pie, antetitulo, titulo, parrafo, punto } = herramientas(doc);
 
   // ── Página 1: resumen, mapa y apoyo ──
   cabecera(`${fechaNoche(R)} · de 6 p. m. a 7 a. m. · ${ambito}`);
@@ -146,4 +153,153 @@ export async function descargarReporte({ R, filas, ambito, url }) {
   pie();
   const nombre = R.ejemplo ? "qasa-reporte-ejemplo-2024-08-01.pdf" : `qasa-reporte-${R.horas[0].slice(0, 4)}-${R.horas[0].slice(4, 6)}-${R.horas[0].slice(6, 8)}.pdf`;
   doc.save(nombre);
+}
+
+// ── Reporte del agricultor o del pastor: su zona, la curva de la noche y qué hacer ──
+export async function descargarReporteZona({ R, zona, pueblo, modo, puntos, url }) {
+  const { jsPDF } = await import("jspdf");
+  const A = await import("./asistente");
+  const { CULTIVOS, ETAPAS, ANIMALES } = await import("./consejos");
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const { fill, color, font, cabecera, pie, antetitulo, titulo, parrafo, punto } = herramientas(doc);
+  const c = A.leerNoche(zona, R.horas), nivel = Math.max(zona.nivel, 0), animal = modo === "animal";
+  const GRIS = [110, 125, 115];
+  let y;
+  const nueva = (sub) => { doc.addPage(); cabecera(sub); fill(SALVIA); doc.rect(0, 30, W, H - 30, "F"); y = 42; };
+  const cabe = (h) => { if (y + h > H - 20) nueva(`${pueblo} · continuación`); };
+
+  // caja verde con secciones de viñetas; si no cabe entera, se parte por secciones
+  function medir(secciones, w) {
+    font("normal", 9);
+    const med = secciones.map(([h, items]) => [h, items.map((s) => doc.splitTextToSize(t(s), w - 12))]);
+    return [med, med.reduce((a, [, its]) => a + 7 + its.reduce((b, l) => b + l.length * 3.9 + 1.6, 0), 6)];
+  }
+  function caja(secciones, x = M, w = W - 2 * M) {
+    const [med, alto] = medir(secciones, w);
+    if (y + alto > H - 20 && secciones.length > 1) { secciones.forEach((sec) => caja([sec], x, w)); return; }
+    cabe(alto);
+    fill(VERDE); doc.roundedRect(x, y, w, alto, 3, 3, "F");
+    let yy = y + 8;
+    med.forEach(([h, its]) => {
+      color(BROTE); font("bold", 7.5); doc.text(t(h.toUpperCase()), x + 5, yy, { charSpace: 0.4 }); yy += 5;
+      its.forEach((l) => { fill(BROTE); doc.circle(x + 6, yy - 1.1, 0.7, "F"); color([255, 255, 255]); font("normal", 9); doc.text(l, x + 9, yy); yy += l.length * 3.9 + 1.6; });
+      yy += 2;
+    });
+    y += alto + 5;
+  }
+
+  // ── Página 1 ──
+  cabecera(`${fechaNoche(R)} · de 6 p. m. a 7 a. m. · ${pueblo}`);
+  fill(SALVIA); doc.rect(0, 30, W, H - 30, "F");
+  antetitulo(animal ? "Tus animales esta noche" : "Tu chacra esta noche", M, 41);
+  titulo(`${NIVELES[nivel].nombre} en ${pueblo}`, M, 49, 18);
+  color(GRIS); font("normal", 9);
+  doc.text(t(`${animal ? "Pastizales altos" : "Chacras"} cerca de ${pueblo} · ${miles(zona.dem)} m de altitud`), M, 55);
+
+  const cw = (W - 2 * M - 9) / 4;
+  [["Mínima", `${f1(c.tmin)} °C`], ["Hora más fría", c.hora], ["Humedad", `${Math.round(c.rh)} %`], ["Viento", `${f1(c.viento)} m/s`]].forEach(([e, v], i) => {
+    const x = M + i * (cw + 3);
+    fill([255, 255, 255]); doc.roundedRect(x, 60, cw, 21, 3, 3, "F");
+    fill(i === 0 ? rgb(NIVELES[nivel].color) : BROTE); doc.roundedRect(x, 60, 2.2, 21, 1, 1, "F");
+    color(GRIS); font("normal", 7.5); doc.text(t(e), x + 6, 67);
+    color(TINTA); font("bold", 15); doc.text(t(v), x + 6, 75.5);
+  });
+
+  // curva de la noche (vector)
+  const gx = M, gy = 89, gw = 112, gh = 66;
+  fill([255, 255, 255]); doc.roundedRect(gx, gy, gw, gh, 3, 3, "F");
+  antetitulo("Hora por hora", gx + 5, gy + 7);
+  const a = zona.curva, b = zona.curvaGFS, n = a.length, x0 = gx + 12, x1 = gx + gw - 8, y0 = gy + 14, y1 = gy + gh - 14;
+  const lo = Math.min(...a, ...b, 0) - 1, hi = Math.max(...a, ...b) + 1;
+  const X = (i) => x0 + (i * (x1 - x0)) / Math.max(n - 1, 1), Y = (v) => y1 - ((v - lo) * (y1 - y0)) / (hi - lo);
+  doc.setLineDashPattern([1, 1], 0); doc.setDrawColor(79, 159, 216); doc.setLineWidth(0.3); doc.line(x0, Y(0), x1, Y(0));
+  color([79, 159, 216]); font("normal", 7); doc.text("0 °C", x0 - 1.5, Y(0) + 1, { align: "right" });
+  doc.setLineDashPattern([1.6, 1.2], 0); doc.setDrawColor(160, 168, 162); doc.setLineWidth(0.5);
+  for (let i = 1; i < n; i++) doc.line(X(i - 1), Y(b[i - 1]), X(i), Y(b[i]));
+  doc.setLineDashPattern([], 0); doc.setDrawColor(...HOJA); doc.setLineWidth(1);
+  for (let i = 1; i < n; i++) doc.line(X(i - 1), Y(a[i - 1]), X(i), Y(a[i]));
+  const imin = a.indexOf(Math.min(...a));
+  fill(rgb(NIVELES[nivel].color)); doc.circle(X(imin), Y(a[imin]), 1.4, "F");
+  color(TINTA); font("bold", 7.5); doc.text(t(`${f1(a[imin])} °C`), X(imin) + (imin > n * 0.8 ? -2.5 : 0), Y(a[imin]) - 2.5, { align: imin > n * 0.8 ? "right" : "center" });
+  color(GRIS); font("normal", 7); doc.text(t(horaLima(R.horas[0])), x0, y1 + 5); doc.text(t(horaLima(R.horas[n - 1])), x1, y1 + 5, { align: "right" });
+  doc.setLineWidth(1); doc.setDrawColor(...HOJA); doc.line(gx + 5, gy + gh - 4.5, gx + 11, gy + gh - 4.5);
+  doc.text("Qasa 3 km", gx + 13, gy + gh - 3.5);
+  doc.setLineWidth(0.5); doc.setLineDashPattern([1.6, 1.2], 0); doc.setDrawColor(160, 168, 162); doc.line(gx + 36, gy + gh - 4.5, gx + 42, gy + gh - 4.5); doc.setLineDashPattern([], 0);
+  doc.text(t("pronóstico global 27 km"), gx + 44, gy + gh - 3.5);
+
+  // mapa
+  const mx = gx + gw + 5, mwid = W - M - mx, mw = mwid - 6, mh = gh - 12;
+  const mapa = mapaCanvas(R, puntos);
+  fill([255, 255, 255]); doc.roundedRect(mx, gy, mwid, gh, 3, 3, "F");
+  antetitulo("Mapa de 3 km", mx + 4, gy + 7);
+  // recorte centrado en el pueblo: se dibuja la imagen completa ampliada y se tapa lo que sobra
+  const yo = mapa.puntos.find((p) => p.n === pueblo) || mapa.puntos[0];
+  const esc = 2.2, iw = mw * esc, ih = iw * NY / NX;
+  let ix = mx + 3 + mw / 2 - yo.xy[0] * iw, iy = gy + 10 + mh / 2 - yo.xy[1] * ih;
+  ix = Math.min(mx + 3, Math.max(mx + 3 + mw - iw, ix)); iy = Math.min(gy + 10, Math.max(gy + 10 + mh - ih, iy));
+  doc.saveGraphicsState(); doc.roundedRect(mx + 3, gy + 10, mw, mh, 2, 2, null); doc.clip(); doc.discardPath();
+  doc.addImage(mapa.url, "PNG", ix, iy, iw, ih);
+  mapa.puntos.forEach((p) => {
+    const px = ix + p.xy[0] * iw, py = iy + p.xy[1] * ih, sel = p.n === pueblo;
+    if (px < mx + 3 || px > mx + 3 + mw || py < gy + 10 || py > gy + 10 + mh) return;
+    fill(sel ? VERDE : [255, 255, 255]); doc.circle(px, py, sel ? 2.4 : 1.6, "F"); punto(Math.max(p.nivel, 0), px, py, sel ? 1.6 : 1.1);
+    color(TINTA); font(sel ? "bold" : "normal", sel ? 7 : 5.5); doc.text(t(p.n), px + 2.8, py + 1);
+  });
+  doc.restoreGraphicsState();
+
+  y = gy + gh + 8;
+  antetitulo("Cómo será la noche", M, y); y += 5.5;
+  A.resumenNoche(c).parrafos.forEach((p) => { y = parrafo(p, M, y, W - 2 * M, 9.5) + 2; });
+  y += 3;
+
+  if (!animal) {
+    caja([
+      ["Hoy en la tarde (antes de las 6 p. m.)", A.accionesTarde(c, nivel).lista],
+      ["En la madrugada", A.accionesMadrugada(c, nivel).lista || A.accionesMadrugada(c, nivel).parrafos],
+      ...(nivel >= 1 ? [["Si ya heló", A.DESPUES_HELADA.lista.slice(0, 4)]] : []),
+    ]);
+    // riesgo por cultivo y etapa
+    cabe(70);
+    antetitulo("Riesgo por cultivo y etapa", M, y); y += 6;
+    titulo("¿Qué tan expuesto está cada cultivo?", M, y, 13); y += 5;
+    color(GRIS); font("normal", 8); doc.text(t("Según la temperatura a la que cada cultivo empieza a dañarse en cada etapa (referencias INIA, CIP y FAO)."), M, y + 1); y += 6;
+    const c0 = M + 34, cwid2 = (W - M - c0) / ETAPAS.length;
+    fill([255, 255, 255]); doc.roundedRect(M, y, W - 2 * M, 9 + Object.keys(CULTIVOS).length * 8, 3, 3, "F");
+    color(GRIS); font("bold", 7);
+    ETAPAS.forEach((e, i) => doc.text(doc.splitTextToSize(t(e.nombre.toUpperCase()), cwid2 - 3), c0 + i * cwid2 + 2, y + 5));
+    y += 10;
+    Object.entries(CULTIVOS).forEach(([id, cu], j) => {
+      if (j % 2 === 0) { fill(SALVIA); doc.rect(M + 1, y - 1, W - 2 * M - 2, 8, "F"); }
+      color(TINTA); font("bold", 9.5); doc.text(t(cu.nombre), M + 5, y + 4.2);
+      ETAPAS.forEach((e, i) => {
+        const r = A.riesgoCultivo(c, id, e.id);
+        punto(r.nivel, c0 + i * cwid2 + 4, y + 3, 1.7);
+        color(TINTA); font("normal", 8); doc.text(t(["Sin daño", "Bajo", "Protege", "Alto"][r.nivel]), c0 + i * cwid2 + 7.5, y + 4.2);
+      });
+      y += 8;
+    });
+    y += 8;
+  } else {
+    antetitulo("Por animal", M, y); y += 6;
+    Object.entries(ANIMALES).forEach(([id, an]) => {
+      const r = A.animales(c, id), items = r.lista.slice(0, 4);
+      const ls = items.map((s) => doc.splitTextToSize(t(s), W - 2 * M - 14));
+      const alto = 11 + ls.reduce((s2, l) => s2 + l.length * 3.9 + 1.4, 0);
+      cabe(alto + 4);
+      fill([255, 255, 255]); doc.roundedRect(M, y, W - 2 * M, alto, 3, 3, "F");
+      fill(rgb(NIVELES[r.nivel].color)); doc.roundedRect(M, y, 2.2, alto, 1, 1, "F");
+      color(TINTA); font("bold", 11); doc.text(t(an.nombre), M + 6, y + 7);
+      color(GRIS); font("normal", 8); doc.text(t(NIVELES[r.nivel].nombre), W - M - 4, y + 7, { align: "right" }); punto(r.nivel, W - M - 6 - doc.getTextWidth(t(NIVELES[r.nivel].nombre)), y + 6.1, 1.4);
+      let yy = y + 12.5;
+      ls.forEach((l) => { fill(HOJA); doc.circle(M + 7, yy - 1.1, 0.7, "F"); color(TINTA); font("normal", 9); doc.text(l, M + 10, yy); yy += l.length * 3.9 + 1.4; });
+      y += alto + 4;
+    });
+    y += 2;
+    caja([["En la mañana", ["Suelta a los animales cuando salga el sol y el pasto ya no tenga escarcha.", "Rompe el hielo de los bebederos.", "Revisa a las crías: si alguna está débil, fría o con diarrea, abrígala y llama al promotor pecuario."]]]);
+  }
+  if (url) { cabe(8); color(HOJA); font("normal", 8.5); doc.textWithLink(t(`Ver mi zona en Qasa: ${url}`), M, y, { url }); }
+  pie();
+  const fecha = R.ejemplo ? "ejemplo-2024-08-01" : `${R.horas[0].slice(0, 4)}-${R.horas[0].slice(4, 6)}-${R.horas[0].slice(6, 8)}`;
+  const slug = pueblo.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  doc.save(`qasa-${animal ? "pastor" : "agricultor"}-${slug}-${fecha}.pdf`);
 }

@@ -1,7 +1,7 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { NIVELES, PUEBLOS, buscarPueblo, zonaPueblo, f1, miles, horaLima } from "../lib/motor";
-import { Insignia } from "./Iconos";
+import Icono, { Insignia } from "./Iconos";
 import { usePronostico, usePueblo } from "./usePronostico";
 import { Barra, Noche, Cargando, Semaforo, Leyenda, ElegirPueblo, Pie, Portada, Dato } from "./Marco";
 import MapaRiesgo from "./MapaRiesgo";
@@ -18,6 +18,16 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
     const k = zonaPueblo(R, q, banda); return { n: q.n, lat: q.lat, lon: q.lon, nivel: k ? Math.max(k.nivel, 0) : -1 };
   }) : []), [R, banda]);
 
+  const [pdf, setPdf] = useState(false);
+  async function descargar() {
+    setPdf(true);
+    try {
+      const { descargarReporteZona } = await import("../lib/reporte");
+      const url = `${window.location.origin}${ruta}?pueblo=${encodeURIComponent(p.n)}${R.ejemplo ? "&demo=1" : ""}`;
+      await descargarReporteZona({ R, zona, pueblo: p.n, modo, puntos, url });
+    } finally { setPdf(false); }
+  }
+
   const lado = zona && (
     <div className="vidrio rounded-3xl p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -30,6 +40,10 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
         <Dato oscuro ico="gota" etiqueta="Humedad" valor={`${Math.round(zona.rh)} %`} />
         <Dato oscuro ico="viento" etiqueta="Viento" valor={`${f1(zona.viento)} m/s`} />
       </div>
+      <button onClick={descargar} disabled={pdf}
+        className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brote px-5 py-2.5 font-semibold text-puna-900 hover:bg-[#9bd34f] disabled:opacity-70">
+        <Icono nombre="reporte" size={20} /> {pdf ? "Preparando PDF…" : "Descargar PDF de mi zona"}
+      </button>
     </div>
   );
 

@@ -38,7 +38,7 @@ export function tipoHelada(c) {
 // Cada respuesta es { titulo?, parrafos: [], lista: [] }.
 
 export function resumenNoche(c) {
-  const p = [`La mínima en tu zona será de **${f1(c.tmin)} °C** hacia las **${c.hora}**, con humedad de ${Math.round(c.rh)} % y viento de ${c.viento.toFixed(1)} m/s.`];
+  const p = [`La mínima en tu zona será de **${f1(c.tmin)} °C** hacia las **${c.hora}**, con humedad de ${Math.round(c.rh)} % y viento de ${f1(c.viento)} m/s.`];
   const h0 = c.bajo(0);
   if (h0 > 0) p.push(`Pasará unas **${h0} ${h0 === 1 ? "hora" : "horas"} bajo 0 °C**, desde las ${c.cruce(0)}.`);
   if (Math.abs(c.difGFS) >= 1.5)
@@ -161,7 +161,7 @@ export function animales(c, id) {
   const a = ANIMALES[id], n = c.tmin < -3 ? 3 : c.tmin <= 0 ? 2 : c.tmin <= 3 ? 1 : 0;
   const L = [...a.acciones[n]];
   if (c.lluvias && (id === "alpaca" || id === "oveja")) L.push("Con lluvia, que las crías duerman bajo techo y secas: el frío mojado es lo que más las enferma.");
-  if (!c.calma && n >= 1) L.push(`Habrá viento (${c.viento.toFixed(1)} m/s): cierra el lado del cobertizo que da al viento.`);
+  if (!c.calma && n >= 1) L.push(`Habrá viento (${f1(c.viento)} m/s): cierra el lado del cobertizo que da al viento.`);
   return { nivel: n, parrafos: [`En los pastizales altos (${miles(c.dem)} m) la mínima será de **${f1(c.tmin)} °C** hacia las ${c.hora}.`], lista: L };
 }
 
