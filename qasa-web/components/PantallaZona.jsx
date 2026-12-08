@@ -7,6 +7,7 @@ import { Barra, Noche, Cargando, Semaforo, Leyenda, ElegirPueblo, Pie, Portada, 
 import MapaRiesgo from "./MapaRiesgo";
 import Asistente from "./Asistente";
 import Contactos from "./Contactos";
+import { SITIO } from "../lib/mensajes";
 import { guardarPronostico } from "../lib/comunidad";
 
 // Pantalla del agricultor (modo "cultivo") o del pastor (modo "animal").
@@ -28,7 +29,7 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
     setPdf(true);
     try {
       const { descargarReporteZona } = await import("../lib/reporte");
-      const url = `${window.location.origin}${ruta}?pueblo=${encodeURIComponent(p.n)}${R.ejemplo ? "&demo=1" : ""}`;
+      const url = `${SITIO}${ruta}?pueblo=${encodeURIComponent(p.n)}${R.ejemplo ? "&demo=1" : ""}`;
       await descargarReporteZona({ R, zona, pueblo: p.n, modo, puntos, url });
     } finally { setPdf(false); }
   }

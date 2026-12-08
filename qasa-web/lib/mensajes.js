@@ -64,3 +64,7 @@ export function textoZona({ pueblo, titulo, nivel, tmin, hora, R, tarde = [], ma
   L.push("_Qasa · consejos generales; valídelos con la Agencia Agraria._");
   return L.join("\n");
 }
+
+// Dirección pública de Qasa: los enlaces de WhatsApp y de los PDF siempre apuntan aquí,
+// aunque se generen desde localhost o desde una vista previa de Vercel.
+export const SITIO = (process.env.NEXT_PUBLIC_SITIO || "https://qasa-ac.vercel.app").replace(/\/$/, "");

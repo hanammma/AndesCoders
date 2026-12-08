@@ -7,7 +7,7 @@ import { Barra, Noche, Cargando, Semaforo, Leyenda, Pie, Portada } from "../../c
 import Icono, { Insignia } from "../../components/Iconos";
 import MapaRiesgo from "../../components/MapaRiesgo";
 import Buscador from "../../components/Buscador";
-import { textoMunicipal } from "../../lib/mensajes";
+import { textoMunicipal, SITIO } from "../../lib/mensajes";
 import Compartir from "../../components/Compartir";
 
 
@@ -28,7 +28,7 @@ export default function Municipalidad() {
   const cuenta = [3, 2, 1, 0].map((n) => filas.filter((f) => f.nivel === n).length);
 
   const ambito = prov ? `provincia ${prov}` : "Cordillera Blanca";
-  const enlace = () => (typeof window !== "undefined" ? `${window.location.origin}/municipalidad${R?.ejemplo ? "?demo=1" : ""}` : "");
+  const enlace = () => (typeof window !== "undefined" ? `${SITIO}/municipalidad${R?.ejemplo ? "?demo=1" : ""}` : "");
   const [pdf, setPdf] = useState(false);
   async function descargar() {
     setPdf(true);

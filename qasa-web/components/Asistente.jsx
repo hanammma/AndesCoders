@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NIVELES, f1, miles } from "../lib/motor";
 import Icono from "./Iconos";
-import { textoZona } from "../lib/mensajes";
+import { textoZona, SITIO } from "../lib/mensajes";
 import Compartir from "./Compartir";
 import { CULTIVOS, ETAPAS, ANIMALES } from "../lib/consejos";
 import {
@@ -94,7 +94,7 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
   }
 
   function whatsapp(titulo, n, acciones) {
-    const url = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}?pueblo=${encodeURIComponent(pueblo)}${ejemplo ? "&demo=1" : ""}` : "";
+    const url = typeof window !== "undefined" ? `${SITIO}${window.location.pathname}?pueblo=${encodeURIComponent(pueblo)}${ejemplo ? "&demo=1" : ""}` : "";
     const madrugada = modo === "animal" ? [] : (accionesMadrugada(c, n).lista || []);
     const despues = modo === "animal" || n === 0 ? [] : DESPUES_HELADA.lista.slice(0, 3);
     return (textoZona({ pueblo, titulo: (modo === "animal" ? "tus " : "tu ") + titulo.toLowerCase(), nivel: n, tmin: c.tmin, hora: c.hora, R: { ejemplo, horas }, tarde: acciones, madrugada, despues, url }));
