@@ -1,4 +1,6 @@
 # Qasa · Alerta de heladas para la Cordillera Blanca
+<img width="1897" height="907" alt="image" src="https://github.com/user-attachments/assets/0826fd5c-5162-4daf-a534-7dd379323372" />
+
 
 **Creado por Andes Coders** · Hackathon IA PUCP 2026
 
