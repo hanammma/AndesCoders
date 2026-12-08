@@ -1,6 +1,7 @@
 import HeroScene from "../components/HeroScene";
 import Comparador from "../components/Comparador";
 import { Insignia } from "../components/Iconos";
+import BarraInicio from "../components/BarraInicio";
 
 const DATOS = [
   { cifra: "18", texto: "heladas en Áncash entre enero y agosto de 2020", fuente: "COER Áncash, en Correo",
@@ -66,18 +67,7 @@ function Encabezado({ ante, children, bajada, centro }) {
 export default function Inicio() {
   return (
     <main>
-      <header className="absolute inset-x-0 top-0 z-20">
-        <nav className="contenedor flex flex-wrap items-center justify-between gap-3 py-4 text-white">
-          <a href="#" className="font-display text-2xl font-extrabold tracking-tight">Qasa</a>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[15px]">
-            <a href="#problema" className="hidden opacity-85 hover:opacity-100 md:inline">El problema</a>
-            <a href="#como" className="hidden opacity-85 hover:opacity-100 md:inline">Cómo funciona</a>
-            <a href="#modelo" className="hidden opacity-85 hover:opacity-100 md:inline">El modelo</a>
-            <a href="#equipo" className="hidden opacity-85 hover:opacity-100 md:inline">Equipo</a>
-            <a href="/empezar" className="rounded-full bg-brote px-4 py-2 font-semibold text-puna-900 hover:bg-[#9bd34f]">Ver la alerta</a>
-          </div>
-        </nav>
-      </header>
+      <BarraInicio />
 
       {/* Portada */}
       <section className="tono-oscuro relative isolate overflow-hidden bg-puna-900 text-white">

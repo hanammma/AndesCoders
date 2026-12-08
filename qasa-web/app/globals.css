@@ -30,7 +30,7 @@
   --font-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
 
 /* SISTEMA (como un boletín agrario editorial): pocas reglas, repetidas en todas las pantallas
    - 4 tonos: fondo salvia #f3f7f0 · superficie blanca · texto #13201b · acento verde (hoja en claro, brote en oscuro);
