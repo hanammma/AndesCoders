@@ -101,8 +101,8 @@ export function ElegirPueblo({ valor, onChange, id = "pueblo" }) {
 // Portada verde de cada pantalla: andenes y nevados de fondo, título y controles encima.
 export function Portada({ antetitulo, titulo, children, lado }) {
   return (
-    <section className="tono-oscuro relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-puna-900 via-puna to-[#2f6b3f] px-5 py-7 text-white shadow-xl shadow-puna/20 sm:px-8 sm:py-9 print:bg-none print:text-black print:shadow-none">
-      <Andenes />
+    <section className="tono-oscuro relative isolate rounded-3xl bg-gradient-to-br from-puna-900 via-puna to-[#2f6b3f] px-5 py-7 text-white shadow-xl shadow-puna/20 sm:px-8 sm:py-9 print:bg-none print:text-black print:shadow-none">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl"><Andenes /></div>
       <div className={`grid items-center gap-7 ${lado ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]" : ""}`}>
         <div className="min-w-0">
           {antetitulo && <p className="antetitulo">{antetitulo}</p>}
@@ -118,7 +118,7 @@ export function Portada({ antetitulo, titulo, children, lado }) {
 function Andenes() {
   // curvas de nivel de andenes a la derecha y una cordillera nevada al pie
   return (
-    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 h-full w-full print:hidden" preserveAspectRatio="xMaxYMax slice" viewBox="0 0 1200 360">
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full print:hidden" preserveAspectRatio="xMaxYMax slice" viewBox="0 0 1200 360">
       <g fill="none" stroke="#ffffff" strokeOpacity=".07" strokeWidth="2">
         {Array.from({ length: 9 }, (_, i) => (
           <path key={i} d={`M${560 + i * 18},360 C${700 + i * 10},${300 - i * 26} ${900 - i * 6},${250 - i * 22} 1200,${210 - i * 24}`} />

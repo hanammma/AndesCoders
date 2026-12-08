@@ -12,6 +12,8 @@ export default function Buscador({ id, opciones, valor, onChange, placeholder = 
   const [act, setAct] = useState(0);
   const caja = useRef(null), ul = useRef(null);
   const elegida = opciones.find((o) => o.valor === valor);
+  // al abrir, la lista empieza en el valor elegido
+  useEffect(() => { if (abierto && q == null) setAct(Math.max(0, opciones.findIndex((o) => o.valor === valor))); }, [abierto]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const filtradas = useMemo(() => {
     const t = plano((q ?? "").trim());
@@ -28,7 +30,21 @@ export default function Buscador({ id, opciones, valor, onChange, placeholder = 
     document.addEventListener("pointerdown", fuera);
     return () => document.removeEventListener("pointerdown", fuera);
   }, []);
-  useEffect(() => { ul.current?.querySelector(`[data-i="${act}"]`)?.scrollIntoView({ block: "nearest" }); }, [act, abierto]);
+  // desplaza solo la lista (nunca la página) para que la opción activa se vea, sin quedar bajo la cabecera de provincia
+  useEffect(() => {
+    const L = ul.current, el = L?.querySelector(`[data-i="${act}"]`);
+    if (!L || !el) return;
+    const tapa = L.querySelector("[data-grupo]")?.offsetHeight || 0;
+    if (el.offsetTop - tapa < L.scrollTop) L.scrollTop = el.offsetTop - tapa;
+    else if (el.offsetTop + el.offsetHeight > L.scrollTop + L.clientHeight) L.scrollTop = el.offsetTop + el.offsetHeight - L.clientHeight;
+  }, [act, abierto]);
+  // si abajo no hay espacio, la lista se abre hacia arriba
+  const [arriba, setArriba] = useState(false);
+  useEffect(() => {
+    if (!abierto || !caja.current) return;
+    const r = caja.current.getBoundingClientRect();
+    setArriba(window.innerHeight - r.bottom < 280 && r.top > window.innerHeight - r.bottom);
+  }, [abierto]);
 
   function elegir(o) { onChange(o.valor); setQ(null); setAbierto(false); }
   function tecla(e) {
@@ -60,13 +76,13 @@ export default function Buscador({ id, opciones, valor, onChange, placeholder = 
       </div>
       {abierto && (
         <ul ref={ul} id={lista} role="listbox"
-          className="absolute left-0 right-0 top-full z-[1200] mt-1.5 max-h-64 overflow-y-auto overscroll-contain rounded-2xl border border-black/10 bg-white py-1 text-[#13201b] shadow-xl shadow-black/15">
+          className={`absolute left-0 right-0 z-[1200] ${arriba ? "bottom-full mb-1.5" : "top-full mt-1.5"} max-h-64 overflow-y-auto overscroll-contain rounded-2xl border border-black/10 bg-white py-1 text-[#13201b] shadow-xl shadow-black/15`}>
           {filtradas.length === 0 && <li className="px-4 py-3 text-[15px] opacity-70">{vacio}</li>}
           {filtradas.map((o, i) => {
             const cabecera = !(q ?? "").trim() && o.grupo && o.grupo !== grupoPrevio;
             grupoPrevio = o.grupo;
             return [
-              cabecera && <li key={`g-${o.grupo}`} role="presentation" className="sticky top-0 bg-hielo-50 px-4 py-1 text-xs font-bold uppercase tracking-wide text-puna">{o.grupo}</li>,
+              cabecera && <li key={`g-${o.grupo}`} role="presentation" data-grupo className="sticky top-0 z-10 bg-hielo-50 px-4 py-1 text-xs font-bold uppercase tracking-wide text-puna">{o.grupo}</li>,
               <li key={o.valor} id={`${lista}-${i}`} data-i={i} role="option" aria-selected={o.valor === valor}
                 onPointerDown={(e) => e.preventDefault()} onClick={() => elegir(o)} onMouseEnter={() => setAct(i)}
                 className={`flex cursor-pointer items-center justify-between gap-3 px-4 py-2 text-[16px] ${i === act ? "bg-puna/10" : ""} ${o.valor === valor ? "font-bold text-puna" : ""}`}>
