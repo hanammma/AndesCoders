@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { SelectorIdioma } from "./Idioma";
+import { SelectorIdioma, useT } from "./Idioma";
 
-const ENLACES = [["problema", "El problema"], ["como", "Cómo funciona"], ["modelo", "El modelo"], ["equipo", "Equipo"]];
+const ENLACES = [["problema", "El problema", "Sasachakuy"], ["como", "Cómo funciona", "Imanuy llamkan"], ["modelo", "El modelo", "Modelo"], ["equipo", "Equipo", "Equipo"]];
 
 // Barra de la portada: transparente sobre la escena y, al bajar, una cinta fija verde oscuro con vidrio
 // que marca la sección en la que estás.
 export default function BarraInicio() {
+  const t = useT();
   const [abajo, setAbajo] = useState(false);
   const [activa, setActiva] = useState("");
   const [claro, setClaro] = useState(false);     // ¿hay una sección clara debajo de la barra?
@@ -46,16 +47,16 @@ export default function BarraInicio() {
           Qasa
         </a>
         <div className="flex items-center gap-1 text-[15px]">
-          {ENLACES.map(([id, t]) => (
+          {ENLACES.map(([id, es, qu]) => (
             <a key={id} href={`#${id}`} aria-current={activa === id ? "true" : undefined}
               className={`relative hidden rounded-full px-3 py-1.5 transition md:inline ${activa === id && abajo ? (claro ? "bg-puna/10 font-semibold text-puna" : "bg-white/15 font-semibold") : (claro && abajo ? "opacity-80 hover:bg-puna/5 hover:opacity-100" : "opacity-85 hover:bg-white/10 hover:opacity-100")}`}>
-              {t}
+              {t(es, qu)}
               {activa === id && abajo && <span className="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-brote" />}
             </a>
           ))}
-          <a href="/reportar" className={`hidden rounded-full px-3 py-1.5 transition sm:inline ${claro && abajo ? "opacity-80 hover:bg-puna/5 hover:opacity-100" : "opacity-85 hover:bg-white/10 hover:opacity-100"}`}>Reportar</a>
+          <a href="/reportar" className={`hidden rounded-full px-3 py-1.5 transition sm:inline ${claro && abajo ? "opacity-80 hover:bg-puna/5 hover:opacity-100" : "opacity-85 hover:bg-white/10 hover:opacity-100"}`}>{t("Reportar", "Willakuy")}</a>
           <SelectorIdioma claro={claro && abajo} />
-          <a href="/empezar" className="ml-2 rounded-full bg-brote px-4 py-2 font-semibold text-puna-900 shadow-sm transition hover:bg-[#9bd34f]">Ver la alerta</a>
+          <a href="/empezar" className="ml-2 rounded-full bg-brote px-4 py-2 font-semibold text-puna-900 shadow-sm transition hover:bg-[#9bd34f]">{t("Ver la alerta", "Willakuyta rikay")}</a>
         </div>
       </nav>
     </header>

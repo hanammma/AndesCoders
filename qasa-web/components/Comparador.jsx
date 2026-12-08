@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "./Idioma";
 // Mapa real de la noche del 1 al 2 de agosto de 2024: mínima según el GFS (27 km) y según Qasa (3 km).
 // Lee /landing.json (generado por app/exportar_landing.py con el modelo de Kaggle).
 import { useEffect, useState } from "react";
@@ -62,17 +63,18 @@ function Panel({ d, tipo }) {
 }
 
 export default function Comparador() {
+  const t = useT();
   const [d, setD] = useState(null);
   useEffect(() => { fetch("/landing.json").then((r) => r.json()).then(setD).catch(() => setD(false)); }, []);
 
-  if (d === false) return <p className="text-sm">No se pudo cargar el mapa de ejemplo.</p>;
-  if (!d) return <div className="h-[520px] animate-pulse rounded-2xl bg-hielo-50" aria-label="Cargando mapa" />;
+  if (d === false) return <p className="text-sm">{t("No se pudo cargar el mapa de ejemplo.", "Ejemplo mapa mana yaykurqantsu.")}</p>;
+  if (!d) return <div className="h-[520px] animate-pulse rounded-2xl bg-hielo-50" aria-label={t("Cargando mapa", "Mapa yaykuykan")} />;
 
   return (
     <div>
       <div className="grid grid-cols-2 gap-4 sm:gap-8">
         <figure className="min-w-0">
-          <figcaption className="mb-2 font-display text-lg font-extrabold sm:text-xl">Pronóstico global · 27 km</figcaption>
+          <figcaption className="mb-2 font-display text-lg font-extrabold sm:text-xl">{t("Pronóstico global · 27 km", "Pachantin · 27 km")}</figcaption>
           <Panel d={d} tipo="gfs" />
         </figure>
         <figure className="min-w-0">
@@ -89,7 +91,7 @@ export default function Comparador() {
             <span key={v} className="absolute -translate-x-1/2" style={{ left: `${((v + 6) / 26) * 100}%` }}>{v}°</span>
           ))}
         </div>
-        <p className="mt-2 text-[15px] opacity-80">Temperatura mínima de la noche del {d.noche} (18:00 a 07:00). Mismo pronóstico GFS de entrada; a la derecha, la salida de nuestro modelo de Kaggle.</p>
+        <p className="mt-2 text-[15px] opacity-80">{t(`Temperatura mínima de la noche del ${d.noche} (18:00 a 07:00). Mismo pronóstico GFS de entrada; a la derecha, la salida de nuestro modelo de Kaggle.`, `2024 watapa agosto 1 – 2 tsakaypa aswan chiri temperaturan (18:00 – 07:00). Kikin GFS pronósticum yaykun; allaukaman, Kaggle modeloykupa yarqamuynin.`)}</p>
       </div>
     </div>
   );
