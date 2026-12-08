@@ -1,5 +1,6 @@
 "use client";
-import { NIVELES, PROVINCIAS, PUEBLOS } from "../lib/motor";
+import { NIVELES, PROVINCIAS, PUEBLOS, miles } from "../lib/motor";
+import Buscador from "./Buscador";
 
 const SECCIONES = [
   { href: "/municipalidad", t: "Municipalidad" },
@@ -79,17 +80,11 @@ export function Leyenda() {
 }
 
 // Selector de pueblo agrupado por provincia.
+const OPC_PUEBLOS = PUEBLOS.map((p) => ({ valor: p.n, etiqueta: p.n, grupo: `Provincia ${p.prov}`, detalle: `${p.prov} · ${miles(p.alt)} m` }))
+  .sort((a, b) => PROVINCIAS.indexOf(a.grupo.slice(10)) - PROVINCIAS.indexOf(b.grupo.slice(10)));
+
 export function ElegirPueblo({ valor, onChange, id = "pueblo" }) {
-  return (
-    <select id={id} value={valor} onChange={(e) => onChange(e.target.value)}
-      className="w-full rounded-xl border border-black/15 bg-white px-3 py-2.5 text-[17px] text-[#13201b] sm:w-auto">
-      {PROVINCIAS.map((pr) => (
-        <optgroup key={pr} label={`Provincia ${pr}`}>
-          {PUEBLOS.filter((p) => p.prov === pr).map((p) => <option key={p.n} value={p.n}>{p.n}</option>)}
-        </optgroup>
-      ))}
-    </select>
-  );
+  return <Buscador id={id} opciones={OPC_PUEBLOS} valor={valor} onChange={onChange} placeholder="Busca tu pueblo o provincia…" vacio="No encontramos ese pueblo. Prueba con tu provincia." />;
 }
 
 export function Pie() {

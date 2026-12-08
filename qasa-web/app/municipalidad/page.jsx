@@ -5,6 +5,7 @@ import { APOYO_MUNICIPAL } from "../../lib/consejos";
 import { usePronostico } from "../../components/usePronostico";
 import { Barra, Noche, Cargando, Semaforo, Leyenda, Pie } from "../../components/Marco";
 import MapaRiesgo from "../../components/MapaRiesgo";
+import Buscador from "../../components/Buscador";
 
 const EMOJI = ["🟢", "🟡", "🟠", "🔴"];
 
@@ -45,11 +46,8 @@ export default function Municipalidad() {
           </div>
           <div className="flex flex-wrap items-center gap-2 print:hidden">
             <label htmlFor="prov" className="sr-only">Provincia</label>
-            <select id="prov" value={prov} onChange={(e) => setProv(e.target.value)}
-              className="rounded-xl border border-black/15 bg-white px-3 py-2.5 text-[#13201b]">
-              <option value="">Todas las provincias</option>
-              {PROVINCIAS.map((p) => <option key={p} value={p}>{p}</option>)}
-            </select>
+            <Buscador id="prov" ancho="sm:w-[260px]" valor={prov} onChange={setProv} placeholder="Busca una provincia…" vacio="No hay esa provincia"
+              opciones={[{ valor: "", etiqueta: "Todas las provincias" }, ...PROVINCIAS.map((p) => ({ valor: p, etiqueta: p, detalle: ((k) => `${k} pueblo${k > 1 ? "s" : ""}`)(PUEBLOS.filter((x) => x.prov === p).length) }))]} />
             {R && <a href={mensajeWhatsApp()} target="_blank" rel="noopener"
               className="rounded-full bg-[#1f8a4c] px-5 py-2.5 font-semibold text-white hover:bg-[#19733f]">Enviar alerta por WhatsApp</a>}
             {R && <button onClick={() => window.print()}

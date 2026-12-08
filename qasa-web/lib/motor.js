@@ -43,7 +43,7 @@ export const NIVELES = [
 export const nivelDe = (t) => (t < -3 ? 3 : t <= 0 ? 2 : t <= 3 ? 1 : 0);
 // 3695 -> "3 695" (separador de miles con espacio fino, como en la norma peruana)
 export const miles = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
-export const f1 = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace(".", ",");
+export const f1 = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace(".", ",").replace("-", "\u2212");   // signo menos tipográfico
 
 // ---------- tiempo: strings 'YYYYMMDDHH' en UTC ----------
 const aFecha = (s) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8), +s.slice(8, 10)));
@@ -87,6 +87,19 @@ export function cargarMotor() {
 }
 
 // ---------- GFS desde Open-Meteo ----------
+// Open-Meteo a veces corta por límite de consultas por minuto: se reintenta con espera creciente.
+async function conReintentos(url, intentos = 4) {
+  for (let k = 0; ; k++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return await r.json();
+      if (k >= intentos - 1) throw new Error(`Open-Meteo respondió ${r.status}`);
+    } catch (e) {
+      if (k >= intentos - 1) throw new Error("No se pudo bajar el pronóstico de Open-Meteo");
+    }
+    await new Promise((ok) => setTimeout(ok, 1500 * 2 ** k));
+  }
+}
 async function bajarGFS() {
   const cache = JSON.parse(localStorage.getItem("qasa_gfs") || "null");
   if (cache && Date.now() - cache.guardado < 3600e3) return cache;
@@ -100,9 +113,7 @@ async function bajarGFS() {
       hourly: "temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m",
       models: "gfs_global", wind_speed_unit: "ms", timezone: "GMT", past_hours: 4, forecast_hours: 42,
     });
-    const r = await fetch(`${API}?${p}`);
-    if (!r.ok) throw new Error(`Open-Meteo respondió ${r.status}`);
-    let js = await r.json(); if (!Array.isArray(js)) js = [js];
+    let js = await conReintentos(`${API}?${p}`); if (!Array.isArray(js)) js = [js];
     sub.forEach(([la, lo], k) => {
       const h = js[k].hourly; horas = h.time;
       serie.set(`${la},${lo}`, h.time.map((_, j) => {
