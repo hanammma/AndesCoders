@@ -41,6 +41,8 @@ export const NIVELES = [
   { nombre: "Helada fuerte", rango: "menos de −3 °C", color: "#d62839", corto: "Muy alto" },
 ];
 export const nivelDe = (t) => (t < -3 ? 3 : t <= 0 ? 2 : t <= 3 ? 1 : 0);
+// 3695 -> "3 695" (separador de miles con espacio fino, como en la norma peruana)
+export const miles = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
 export const f1 = (v) => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1).replace(".", ",");
 
 // ---------- tiempo: strings 'YYYYMMDDHH' en UTC ----------
@@ -49,7 +51,7 @@ const aStr = (d) => d.toISOString().slice(0, 13).replace(/[-T]/g, "");
 export function horaLima(s) {
   const d = new Date(aFecha(s).getTime() - 5 * 3600e3);
   const h = d.getUTCHours();
-  return `${h % 12 || 12}:00 ${h < 12 ? "a. m." : "p. m."}`;
+  return `${h % 12 || 12}:00\u00a0${h < 12 ? "a. m." : "p. m."}`;
 }
 export function fechaLima(s) {
   const d = new Date(aFecha(s).getTime() - 5 * 3600e3);
@@ -198,15 +200,18 @@ export function celdaMasCercana(R, lat, lon, alt) {
   return mejor;
 }
 // La chacra de papa más expuesta (3 300–3 900 m) a ~8 km del pueblo; si no hay, la celda del pueblo.
-export function zonaPueblo(R, p) {
+// Con banda = [3800, 4600] da el pastizal más frío (para pastores).
+export function zonaPueblo(R, p, banda = [PAPA_MIN, PAPA_MAX]) {
   const c0 = celdaMasCercana(R, p.lat, p.lon); if (!c0) return null;
   let peor = null;
   for (let r = Math.max(c0.r - 3, 0); r <= Math.min(c0.r + 3, NY - 1); r++)
     for (let c = Math.max(c0.c - 3, 0); c <= Math.min(c0.c + 3, NX - 1); c++) {
       const k = R.get(r, c);
-      if (k.dem >= PAPA_MIN && k.dem <= PAPA_MAX && (!peor || k.tmin < peor.tmin)) peor = k;
+      if (k.dem >= banda[0] && k.dem <= banda[1] && (!peor || k.tmin < peor.tmin)) peor = k;
     }
+  if (peor) peor = { ...peor, nivel: nivelDe(peor.tmin) };   // en la puna también cuenta, aunque esté sobre la zona agrícola
   return peor || celdaMasCercana(R, p.lat, p.lon, p.alt);
 }
 export const datosEstaticos = () => S;
+export const pueblosDe = (prov) => (prov ? PUEBLOS.filter((p) => p.prov === prov) : PUEBLOS);
 export const buscarPueblo = (n) => PUEBLOS.find((p) => p.n === n) || PUEBLOS.find((p) => p.n === "Carhuaz");

@@ -83,7 +83,7 @@ export default function Inicio() {
             <a href="#como" className="hidden opacity-85 hover:opacity-100 md:inline">Cómo funciona</a>
             <a href="#modelo" className="hidden opacity-85 hover:opacity-100 md:inline">El modelo</a>
             <a href="#equipo" className="hidden opacity-85 hover:opacity-100 md:inline">Equipo</a>
-            <a href="/app.html" className="rounded-full bg-white px-4 py-2 font-semibold text-puna hover:bg-hielo">Ver la alerta</a>
+            <a href="/empezar" className="rounded-full bg-white px-4 py-2 font-semibold text-puna hover:bg-hielo">Ver la alerta</a>
           </div>
         </nav>
       </header>
@@ -94,13 +94,14 @@ export default function Inicio() {
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-puna-900 via-puna-900/85 to-transparent lg:hidden" />
         <div className="relative mx-auto grid max-w-[1240px] gap-10 px-4 pb-40 pt-28 sm:px-8 lg:min-h-[min(100svh,900px)] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:pb-56 lg:pt-36">
           <div className="max-w-[620px]">
-            <h1 className="text-[clamp(40px,6vw,72px)] font-extrabold">¿Helará esta noche en tu chacra?</h1>
+            <p className="font-semibold text-hielo">Para municipalidades, Defensa Civil y agricultores</p>
+            <h1 className="mt-2 text-[clamp(40px,6vw,72px)] font-extrabold">Sepa hoy qué comunidades helarán esta noche</h1>
             <p className="mt-5 max-w-[540px] text-lg text-white/90">
-              Qasa convierte el pronóstico global de 27 km en un mapa de 3 km con inteligencia artificial y avisa al agricultor de papa, oca y olluco de Carhuaz y Recuay a las 5 p. m., por WhatsApp y en quechua.
+              Qasa lleva el pronóstico global de 27 km a un mapa de 3 km con inteligencia artificial. La municipalidad ve qué pueblos de la Cordillera Blanca tendrán helada y qué apoyo dar; el agricultor y el pastor reciben consejos para su cultivo y sus animales, por WhatsApp y en quechua.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="/app.html" className="rounded-full bg-papa px-6 py-3 font-semibold text-white shadow-lg shadow-black/20 hover:bg-papa-600">Ver la alerta de esta noche</a>
-              <a href="/app.html?demo=1" className="rounded-full border border-white/40 px-6 py-3 font-semibold hover:bg-white/10">Ver una noche fría real</a>
+              <a href="/municipalidad" className="rounded-full bg-papa px-6 py-3 font-semibold text-white shadow-lg shadow-black/20 hover:bg-papa-600">Panel para municipalidades</a>
+              <a href="/agricultor" className="rounded-full border border-white/40 px-6 py-3 font-semibold hover:bg-white/10">Soy agricultor o pastor</a>
             </div>
             <p className="mt-4 text-sm text-white/70">Qasa significa “helada” en quechua.</p>
           </div>
@@ -155,9 +156,9 @@ export default function Inicio() {
           <div className="mt-12 rounded-2xl bg-hielo-50 p-6 sm:p-8 dark:bg-[#10241d]">
             <h3 className="text-2xl font-extrabold">Para quién es</h3>
             <div className="mt-4 grid gap-6 md:grid-cols-3">
-              <p><b>El agricultor de papa, oca y olluco</b> de Carhuaz y Recuay, con chacras entre 3 300 y 3 900 m, celular básico y WhatsApp.</p>
-              <p><b>La decisión de cada tarde:</b> si esta noche riega, cubre el cultivo o prende fogatas, y a qué hora llega lo más frío.</p>
-              <p><b>Cómo le llega:</b> un semáforo por WhatsApp a las 5 p. m.; la Agencia Agraria y la radio local pueden reenviarlo o leerlo en quechua.</p>
+              <p><b>Municipalidades y Defensa Civil</b> de las provincias de la Cordillera Blanca: un panel con los pueblos ordenados por riesgo, el mapa de 3 km, el apoyo sugerido y la alerta lista para reenviar o imprimir.</p>
+              <p><b>Agricultores de papa, oca, olluco, haba, quinua y maíz:</b> el semáforo de su chacra y un asistente que les dice qué hacer según su cultivo y su etapa.</p>
+              <p><b>Pastores de alpacas, ovejas y vacas:</b> el frío de la puna y cómo proteger a las crías. Todo llega por WhatsApp a las 5 p. m., y la radio local puede leerlo en quechua.</p>
             </div>
           </div>
         </div>
@@ -168,11 +169,11 @@ export default function Inicio() {
         <div className="mx-auto grid max-w-[1240px] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
           <div>
             <h2 className="text-[clamp(32px,4vw,48px)] font-extrabold">El mismo modelo que compite en Kaggle</h2>
-            <p className="mt-5 text-white/90">Una red convolucional que lleva el GFS a la grilla de 3 km usando el relieve, en un ensamble de 5 modelos, entrenada solo con la data oficial de la Hackathon IA PUCP 2026. En Qasa corre tal cual, dentro de tu celular: sin servidor y sin cuentas.</p>
+            <p className="mt-5 text-white/90">Una red convolucional que lleva el GFS a la grilla de 3 km usando el relieve, en un ensamble de modelos, entrenada solo con la data oficial de la Hackathon IA PUCP 2026. En Qasa corre tal cual, dentro de tu celular: sin servidor y sin cuentas.</p>
             <p className="mt-4 text-white/70">Su punto débil es el viento, y lo decimos: a 3 km el relieve aún se suaviza y una hondonada pequeña puede helar más de lo que marca.</p>
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-8">
-            {[["0,473", "score en Kaggle: reduce el error 47 % frente a la climatología"], ["3 km", "por celda, cada hora, 4 variables"], ["~4 s", "para toda la noche, en el navegador"], ["11 MB", "pesa el modelo; se descarga una vez"]].map(([a, b]) => (
+            {[["0,499", "score en Kaggle: reduce el error 50 % frente a la climatología"], ["3 km", "por celda, cada hora, 4 variables"], ["~4 s", "para toda la noche, en el navegador"], ["11 MB", "pesa el modelo; se descarga una vez"]].map(([a, b]) => (
               <div key={a} className="border-t border-white/25 pt-3">
                 <dt className="font-display text-[clamp(36px,4vw,52px)] font-extrabold leading-none text-hielo">{a}</dt>
                 <dd className="mt-2 text-white/85">{b}</dd>
@@ -196,10 +197,10 @@ export default function Inicio() {
           </div>
           <div className="rounded-2xl bg-papa p-8 text-white">
             <h3 className="text-3xl font-extrabold">Mira la alerta de esta noche</h3>
-            <p className="mt-3 text-white/90">Elige tu pueblo o toca el mapa. Funciona en el celular.</p>
+            <p className="mt-3 text-white/90">Elige si eres municipalidad, agricultor o pastor, y tu pueblo. Funciona en el celular.</p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <a href="/app.html" className="rounded-full bg-white px-6 py-3 font-semibold text-papa hover:bg-hielo">Abrir Qasa</a>
-              <a href="/app.html?demo=1" className="rounded-full border border-white/50 px-6 py-3 font-semibold hover:bg-white/10">Ver la noche de ejemplo</a>
+              <a href="/empezar" className="rounded-full bg-white px-6 py-3 font-semibold text-papa hover:bg-hielo">Abrir Qasa</a>
+              <a href="/municipalidad?demo=1" className="rounded-full border border-white/50 px-6 py-3 font-semibold hover:bg-white/10">Ver la noche de ejemplo</a>
             </div>
           </div>
         </div>

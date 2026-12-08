@@ -37,3 +37,9 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
 }
 .titila { animation: titila 3.2s ease-in-out infinite; }
 @keyframes titila { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.pixelado { image-rendering: pixelated; }
+.leaflet-container { font-family: var(--font-sans); }
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .leaflet-control-container { display: none; }
+}
