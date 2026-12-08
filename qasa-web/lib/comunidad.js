@@ -1,18 +1,18 @@
 // Catálogos de la plataforma comunitaria
 export const TIPOS = [
-  { id: "helada", t: "Helada", d: "Escarcha o plantas quemadas", ico: "escarcha" },
-  { id: "dano_cultivo", t: "Daño en cultivo", d: "Papa, oca, maíz, haba…", ico: "papa" },
-  { id: "animales", t: "Animales afectados", d: "Crías débiles, enfermas o muertas", ico: "alpaca" },
-  { id: "granizo", t: "Granizo", d: "Granizada sobre la chacra", ico: "granizo" },
-  { id: "nevada", t: "Nevada", d: "Nieve en pastos o caminos", ico: "nevada" },
-  { id: "senal", t: "Señal que conozco", d: "Cielo, viento, animales o plantas que anuncian frío", ico: "luna" },
-  { id: "apoyo", t: "Necesito apoyo", d: "Pedir ayuda a la municipalidad", ico: "campana" },
+  { id: "helada", t: "Helada", qu: "Qasa", d: "Escarcha o plantas quemadas", dqu: "Yuraq qasa, chakra rupashqa", ico: "escarcha" },
+  { id: "dano_cultivo", t: "Daño en cultivo", qu: "Chakra waqllishqa", d: "Papa, oca, maíz, haba…", dqu: "Papa, oqa, sara, hawas…", ico: "papa" },
+  { id: "animales", t: "Animales afectados", qu: "Uywakuna nanaq", d: "Crías débiles, enfermas o muertas", dqu: "Uywa wawakuna qeshyaq o wanushqa", ico: "alpaca" },
+  { id: "granizo", t: "Granizo", qu: "Chikchi", d: "Granizada sobre la chacra", dqu: "Chakrachaw chikchi", ico: "granizo" },
+  { id: "nevada", t: "Nevada", qu: "Riti", d: "Nieve en pastos o caminos", dqu: "Qachuchaw o naanchaw riti", ico: "nevada" },
+  { id: "senal", t: "Señal que conozco", qu: "Reqishqaa señal", d: "Cielo, viento, animales o plantas que anuncian frío", dqu: "Syelu, wayra, uywa o yura chiri shamunanta willan", ico: "luna" },
+  { id: "apoyo", t: "Necesito apoyo", qu: "Yanapakuyta munaa", d: "Pedir ayuda a la municipalidad", dqu: "Municipalidadta yanapakuy mañakuy", ico: "campana" },
 ];
 export const tipoDe = (id) => TIPOS.find((x) => x.id === id) || TIPOS[0];
 export const SEVERIDAD = [
-  { n: 1, t: "Poco", d: "algunas plantas o animales", color: "#f2c230" },
-  { n: 2, t: "Regular", d: "una parte de la chacra o del rebaño", color: "#f08a24" },
-  { n: 3, t: "Mucho", d: "casi todo se perdió", color: "#d62839" },
+  { n: 1, t: "Poco", qu: "Ichikllla", d: "algunas plantas o animales", dqu: "wakin yurakuna o uywakuna", color: "#f2c230" },
+  { n: 2, t: "Regular", qu: "Chawpi", d: "una parte de la chacra o del rebaño", dqu: "chakrapa o uywakunapa chawpin", color: "#f08a24" },
+  { n: 3, t: "Mucho", qu: "Achka", d: "casi todo se perdió", dqu: "ichanqa llapan ushakarqan", color: "#d62839" },
 ];
 export const ESTADOS = {
   nuevo: { t: "Nuevo", color: "#2a7fbf", fondo: "#e3f0fb" },

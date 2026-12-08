@@ -4,6 +4,7 @@ import { NIVELES, f1, miles } from "../lib/motor";
 import Icono from "./Iconos";
 import { textoZona, SITIO } from "../lib/mensajes";
 import Compartir from "./Compartir";
+import { useT, useIdioma, Escuchar } from "./Idioma";
 import { CULTIVOS, ETAPAS, ANIMALES } from "../lib/consejos";
 import {
   leerNoche, resumenNoche, temporada, riesgoCultivo, accionesTarde, accionesMadrugada, DESPUES_HELADA,
@@ -19,13 +20,18 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
   const [ctx, setCtx] = useState({});
   const [texto, setTexto] = useState("");
   const caja = useRef(null);
+  const t = useT();
+  const { idioma } = useIdioma();
 
   const bot = (r) => setMsgs((m) => [...m, { de: "qasa", r }]);
   const yo = (t, ico) => setMsgs((m) => [...m, { de: "yo", t, ico }]);
 
   function inicio() {
     setCtx({});
-    setMsgs([{ de: "qasa", r: { parrafos: [
+    setMsgs([{ de: "qasa", r: { parrafos: idioma === "qu" ? [
+      `¡Allillanmi! Qasapa yanapaqninmi kaa. Kanan tsakay ${pueblo} ${modo === "animal" ? "hanan qachukunachaw" : "chakrakunachaw"} (${miles(c.dem)} m) aswan chiri **${f1(c.tmin)} °C** kanqa, ${c.hora} horaman.`,
+      (modo === "animal" ? "¿Ima uywayuqtaq kanki?" : "¿Ima chakrayuqtaq kanki?") + " Yachachikuykunaqa castellanuchawraqmi kaykan.",
+    ] : [
       `¡Hola! Soy el asistente de Qasa. Esta noche en ${modo === "animal" ? "los pastizales" : "las chacras"} de ${pueblo} (${miles(c.dem)} m) la mínima será de **${f1(c.tmin)} °C**, hacia las ${c.hora}.`,
       modo === "animal" ? "¿Qué animales tienes? También puedes escribirme tu pregunta." : "¿Qué cultivo tienes? También puedes escribirme tu pregunta.",
     ] } }]);
@@ -33,7 +39,7 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
       ? Object.entries(ANIMALES).map(([id, a]) => ({ t: a.nombre, ico: id, f: () => elegirAnimal(id) }))
       : Object.entries(CULTIVOS).map(([id, cu]) => ({ t: cu.nombre, ico: id, f: () => elegirCultivo(id) })));
   }
-  useEffect(inicio, [c, pueblo, modo]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(inicio, [c, pueblo, modo, idioma]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const el = caja.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }, [msgs]);
 
   function elegirCultivo(id, silencioso) {
@@ -104,7 +110,7 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
     <section aria-label="Asistente Qasa" className="flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-[#eef3ec] text-[#13201b] dark:border-white/15">
       <div className="flex items-center gap-3 bg-puna px-4 py-3 text-white">
         <div className="grid h-9 w-9 place-items-center rounded-full bg-hielo font-display font-extrabold text-puna">Q</div>
-        <div className="leading-tight"><div className="font-semibold">Asistente Qasa</div><div className="text-xs opacity-80">responde con el pronóstico de tu zona</div></div>
+        <div className="leading-tight"><div className="font-semibold">{t("Asistente Qasa", "Qasapa yanapaqnin")}</div><div className="text-xs opacity-80">{t("responde con el pronóstico de tu zona", "markaykipa pronósticonwan kutichin")}</div></div>
       </div>
       <div ref={caja} className="max-h-[480px] min-h-[280px] flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
         {msgs.map((m, i) => (
@@ -121,10 +127,10 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
           : <button key={o.t} onClick={o.f} className="inline-flex items-center gap-2 rounded-full border border-puna/40 bg-white px-4 py-2 text-[15px] font-semibold text-puna hover:bg-hielo-50">{o.ico && <Icono nombre={o.ico} size={24} />}{o.t}</button>)}
       </div>
       <form onSubmit={preguntar} className="flex gap-2 bg-white/70 px-3 pb-3">
-        <label htmlFor="preg" className="sr-only">Escribe tu pregunta</label>
-        <input id="preg" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe tu pregunta: ¿riego hoy?, ¿sirve el humo?…"
+        <label htmlFor="preg" className="sr-only">{t("Escribe tu pregunta", "Tapukuyta qillqay")}</label>
+        <input id="preg" value={texto} onChange={(e) => setTexto(e.target.value)} placeholder={t("Escribe tu pregunta: ¿riego hoy?, ¿sirve el humo?…", "Tapukuyta qillqay (castellanuchaw)…")}
           className="min-w-0 flex-1 rounded-full border border-black/15 bg-white px-4 py-2 text-[15px]" />
-        <button type="submit" className="rounded-full bg-puna px-4 py-2 font-semibold text-white hover:bg-puna-700">Enviar</button>
+        <button type="submit" className="rounded-full bg-puna px-4 py-2 font-semibold text-white hover:bg-puna-700">{t("Enviar", "Kachay")}</button>
       </form>
       <p className="bg-white/70 px-4 pb-3 text-xs opacity-70">Consejos generales de manejo (SENAMHI, INIA, CIP, FAO) adaptados al pronóstico de tu zona. Valídalos con la Agencia Agraria de tu provincia.</p>
     </section>
@@ -152,6 +158,7 @@ function Respuesta({ r }) {
       )}
       {(r.parrafos || []).map((s, i) => <p key={i} className={tit || i ? "mt-1.5" : ""}><Txt s={s} /></p>)}
       {r.lista?.length > 0 && <ul className="mt-1.5 list-disc space-y-1 pl-5">{r.lista.map((s) => <li key={s}><Txt s={s} /></li>)}</ul>}
+      <Escuchar compacto className="mt-2" texto={() => [tit, ...(r.parrafos || []), ...(r.lista || [])].filter(Boolean).join(". ").replace(/\.\./g, ".")} />
     </>
   );
 }

@@ -56,7 +56,7 @@ export default function Buscador({ id, opciones, valor, onChange, placeholder = 
 
   let grupoPrevio = null;
   return (
-    <div ref={caja} className={`relative w-full ${ancho}`}>
+    <div ref={caja} className={`buscador relative w-full ${ancho}`}>
       <div className="relative">
         <svg viewBox="0 0 24 24" className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-puna/70" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" />

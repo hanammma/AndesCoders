@@ -2,17 +2,21 @@
 import { NIVELES, PROVINCIAS, PUEBLOS, miles } from "../lib/motor";
 import Buscador from "./Buscador";
 import { Insignia } from "./Iconos";
+import { SelectorIdioma, useT } from "./Idioma";
+
+export const NIVEL_QU = ["Mana qasa", "Ichik qasa", "Chawpi qasa", "Hatun qasa"];
 
 const SECCIONES = [
   { href: "/municipalidad", t: "Municipalidad" },
-  { href: "/agricultor", t: "Agricultor" },
-  { href: "/pastor", t: "Pastor" },
-  { href: "/reportar", t: "Reportar" },
+  { href: "/agricultor", t: "Agricultor", qu: "Chakrakuq" },
+  { href: "/pastor", t: "Pastor", qu: "Michiq" },
+  { href: "/reportar", t: "Reportar", qu: "Willakuy" },
   { href: "/panel", t: "Panel municipal" },
 ];
 
 // Barra superior de las pantallas de la app.
 export function Barra({ actual, ejemplo }) {
+  const t = useT();
   const q = ejemplo ? "?demo=1" : "";
   return (
     <header className="sticky top-0 z-[1100] border-b border-white/10 bg-puna-900 text-white print:hidden">
@@ -22,9 +26,10 @@ export function Barra({ actual, ejemplo }) {
           {SECCIONES.map((s) => (
             <a key={s.href} href={s.href + q} aria-current={actual === s.href ? "page" : undefined}
               className={`rounded-full px-3 py-1.5 ${actual === s.href ? "bg-white font-semibold text-puna" : "opacity-85 hover:bg-white/10 hover:opacity-100"}`}>
-              {s.t}
+              {t(s.t, s.qu)}
             </a>
           ))}
+          <span className="ml-1"><SelectorIdioma /></span>
         </div>
       </nav>
     </header>
@@ -33,13 +38,14 @@ export function Barra({ actual, ejemplo }) {
 
 // Aviso de qué noche se está mostrando, con el cambio hoy / ejemplo.
 export function Noche({ R, ejemplo, ruta, oscuro }) {
+  const t = useT();
   if (oscuro)
     return (
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px]">
         <span className="flex min-w-0 items-start gap-2"><Insignia nombre="luna" size={28} oscuro className="mt-0.5" />
           <span className="min-w-0"><b>{R ? R.origen : "Calculando…"}</b>{R && <span className="whitespace-nowrap opacity-70"> · de 6 p.&nbsp;m. a 7 a.&nbsp;m.</span>}</span></span>
         <a href={ejemplo ? ruta : `${ruta}?demo=1`} className="rounded-full bg-white/10 px-3 py-1 font-semibold text-brote hover:bg-white/20 print:hidden">
-          {ejemplo ? "Ver la noche de hoy →" : "Ver una noche fría real →"}
+          {ejemplo ? t("Ver la noche de hoy →", "Kanan tsakayta rikay →") : t("Ver una noche fría real →", "Huk chiri tsakayta rikay →")}
         </a>
       </div>
     );
@@ -92,7 +98,7 @@ function Esqueleto({ forma }) {
       </div>
     );
   return (
-    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" aria-hidden="true">
+    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" aria-hidden="true">
       <div className="space-y-6">
         <Ficha><Linea w={110} h={11} /><Linea w="60%" h={26} className="mt-3" /><div className="hueso mt-5 h-36 w-full" /></Ficha>
         <Ficha className="p-3"><div className="hueso h-[300px] w-full" /></Ficha>
@@ -104,23 +110,25 @@ function Esqueleto({ forma }) {
 }
 
 export function Semaforo({ nivel, grande = false }) {
+  const t = useT();
   const n = NIVELES[nivel];
   return (
     <span data-nivel={nivel} className={`semaforo inline-flex items-center gap-2 rounded-full font-bold ${grande ? "px-4 py-1.5 text-lg" : "px-3 py-0.5 text-sm"}`}
       style={{ background: n.color + "26", color: nivel === 1 ? "#6b5200" : n.color === "#4caf6a" ? "#1f6b35" : n.color }}>
       <span className={`inline-block rounded-full ${grande ? "h-3.5 w-3.5" : "h-2.5 w-2.5"}`} style={{ background: n.color }} />
-      {n.nombre}
+      {t(n.nombre, NIVEL_QU[nivel])}
     </span>
   );
 }
 
 export function Leyenda() {
+  const t = useT();
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-      {NIVELES.map((n) => (
+      {NIVELES.map((n, i) => (
         <li key={n.nombre} className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm" style={{ background: n.color }} />
-          {n.nombre} <span className="opacity-60">({n.rango})</span>
+          {t(n.nombre, NIVEL_QU[i])} <span className="opacity-60">({n.rango})</span>
         </li>
       ))}
     </ul>
@@ -132,7 +140,8 @@ const OPC_PUEBLOS = PUEBLOS.map((p) => ({ valor: p.n, etiqueta: p.n, grupo: `Pro
   .sort((a, b) => PROVINCIAS.indexOf(a.grupo.slice(10)) - PROVINCIAS.indexOf(b.grupo.slice(10)));
 
 export function ElegirPueblo({ valor, onChange, id = "pueblo" }) {
-  return <Buscador id={id} opciones={OPC_PUEBLOS} valor={valor} onChange={onChange} placeholder="Busca tu pueblo o provincia…" vacio="No encontramos ese pueblo. Prueba con tu provincia." />;
+  const t = useT();
+  return <Buscador id={id} opciones={OPC_PUEBLOS} valor={valor} onChange={onChange} placeholder={t("Busca tu pueblo o provincia…", "Markaykita ashiy…")} vacio={t("No encontramos ese pueblo. Prueba con tu provincia.", "Manam tarintsu. Provinciaykita qillqay.")} />;
 }
 
 // Portada verde de cada pantalla: andenes y nevados de fondo, título y controles encima.
@@ -182,11 +191,12 @@ export function Dato({ ico, etiqueta, valor, nota, oscuro, fondo }) {
 }
 
 export function Pie() {
+  const t = useT();
   return (
     <footer className="mt-20 border-t border-black/10 py-8 text-sm opacity-75 dark:border-white/10 print:hidden">
       <div className="contenedor flex flex-wrap justify-between gap-3">
         <span>Qasa · Andes Coders · Hackathon IA PUCP 2026</span>
-        <span>Las recomendaciones son generales: valídalas con la Agencia Agraria de tu provincia.</span>
+        <span>{t("Las recomendaciones son generales: valídalas con la Agencia Agraria de tu provincia.", "Kay yachachikuykunaqa llapanpaqmi: provinciaykipa Agencia Agrarianwan tapukuy.")}</span>
       </div>
     </footer>
   );

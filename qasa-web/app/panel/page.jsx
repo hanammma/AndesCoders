@@ -135,7 +135,7 @@ function Reportes({ lista, distrito, onCambio }) {
     .sort((a, b) => (b.pide_apoyo - a.pide_apoyo) || (b.severidad - a.severidad) || (new Date(b.creado) - new Date(a.creado)));
   const p = buscarPueblo(distrito);
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <section className="ficha p-5" aria-labelledby="t-casos">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div><p className="antetitulo">Casos</p><h2 id="t-casos" className="mt-1 text-2xl font-extrabold">Reportes <em>de la comunidad</em></h2></div>
@@ -236,7 +236,7 @@ function EditarContactos({ distrito }) {
     try { await D.guardarContacto({ ...f, distrito, nombre: f.nombre.trim(), telefono: f.telefono.trim() }); setF(vacio); cargar(); } catch (err) { setError(err.message); }
   }
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
       <section className="ficha p-5" aria-labelledby="t-cts">
         <p className="antetitulo">Se ven en las pantallas de agricultores y pastores de {distrito}</p>
         <h2 id="t-cts" className="mt-1 text-2xl font-extrabold">Teléfonos <em>de emergencia</em></h2>

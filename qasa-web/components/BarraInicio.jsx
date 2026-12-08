@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { SelectorIdioma } from "./Idioma";
 
 const ENLACES = [["problema", "El problema"], ["como", "Cómo funciona"], ["modelo", "El modelo"], ["equipo", "Equipo"]];
 
@@ -53,6 +54,7 @@ export default function BarraInicio() {
             </a>
           ))}
           <a href="/reportar" className={`hidden rounded-full px-3 py-1.5 transition sm:inline ${claro && abajo ? "opacity-80 hover:bg-puna/5 hover:opacity-100" : "opacity-85 hover:bg-white/10 hover:opacity-100"}`}>Reportar</a>
+          <SelectorIdioma claro={claro && abajo} />
           <a href="/empezar" className="ml-2 rounded-full bg-brote px-4 py-2 font-semibold text-puna-900 shadow-sm transition hover:bg-[#9bd34f]">Ver la alerta</a>
         </div>
       </nav>

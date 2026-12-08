@@ -1,4 +1,5 @@
 import "./globals.css";
+import { IdiomaProvider } from "../components/Idioma";
 
 export const metadata = {
   title: "Qasa · Alerta de heladas",
@@ -19,7 +20,7 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Instrument+Serif:ital@0;1&family=Source+Sans+3:wght@400;600;700&display=swap"
         />
       </head>
-      <body className="font-sans text-[17px] leading-relaxed antialiased">{children}</body>
+      <body className="font-sans text-[17px] leading-relaxed antialiased"><IdiomaProvider>{children}</IdiomaProvider></body>
     </html>
   );
 }

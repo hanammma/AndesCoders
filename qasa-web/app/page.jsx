@@ -192,7 +192,7 @@ export default function Inicio() {
 
       {/* Equipo y cierre */}
       <section id="equipo" className="seccion">
-        <div className="contenedor grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="contenedor grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="ficha p-8">
             <p className="antetitulo">Quiénes somos</p>
             <h2 className="titulo-seccion">Andes <em>Coders</em></h2>

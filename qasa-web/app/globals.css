@@ -135,6 +135,10 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
   .text-\[\#5c1019\], .text-\[\#8a1b28\], .text-\[\#a11d2c\] { color: #ffc9cf; }
   .bg-\[\#e1f3e5\] { background-color: rgb(76 175 106 / .18); } .text-\[\#1f5d2e\] { color: #b9ecc6; }
   .bg-\[\#fdf0d9\] { background-color: rgb(242 194 48 / .14); } .text-\[\#6b4300\] { color: #ffe3a3; }
+  /* el buscador de pueblos es una pieza clara y sólida: no se aplica lo anterior */
+  .buscador .bg-white { background-color: #fff; border-color: rgb(19 32 27 / .15); }
+  .buscador .bg-hielo-50 { background-color: #f1f8fc; }
+  .buscador .text-puna { color: var(--color-puna); }
   /* semáforo: en fondo oscuro, el amarillo y el verde del texto se aclaran */
   :not(.bg-white) > .semaforo[data-nivel="1"] { color: #f2c230 !important; }
   :not(.bg-white) > .semaforo[data-nivel="0"] { color: #7bd897 !important; }
