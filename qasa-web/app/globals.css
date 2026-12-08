@@ -40,9 +40,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
    - cada bloque abre con .antetitulo en mayúsculas y el título remata con <em> en serif cursiva */
 :root { --acento: #3f8f3a; }
 .tono-oscuro { --acento: #8cc63f; }
-.contenedor { width: 100%; max-width: 1600px; margin-inline: auto; padding-inline: 1rem; }
+.contenedor { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; }
 @media (min-width: 640px) { .contenedor { padding-inline: 2rem; } }
-@media (min-width: 1280px) { .contenedor { padding-inline: 3rem; } }
 .seccion { padding-block: 5rem; }
 @media (min-width: 1024px) { .seccion { padding-block: 6rem; } }
 .antetitulo { font-size: 12.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--acento); }
@@ -98,3 +97,19 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
 
 /* Íconos sobre fondo oscuro: trazo blanco y los rellenos claros quedan huecos para no volverse manchas */
 .icono-oscuro [fill="#ffffff"], .icono-oscuro [fill="#f4ede1"] { fill: transparent; }
+
+@layer components {
+/* Formularios de la plataforma comunitaria: grandes y claros, pensados para el celular */
+.campo { width: 100%; border-radius: 1rem; border: 1px solid rgb(19 32 27 / .16); background: #fff; color: #13201b; padding: .8rem 1rem; font-size: 17px; }
+.campo:focus { outline: none; border-color: var(--color-hoja); box-shadow: 0 0 0 3px rgb(63 143 58 / .22); }
+.campo::placeholder { color: rgb(19 32 27 / .45); }
+.etiqueta { display: block; margin-bottom: .4rem; font-weight: 600; }
+.opcion { display: flex; align-items: center; gap: .6rem; border-radius: 1rem; border: 1.5px solid rgb(19 32 27 / .12); background: #fff; padding: .7rem .8rem; text-align: left; transition: border-color .15s, background .15s; }
+.opcion:hover { border-color: rgb(63 143 58 / .5); }
+.opcion[aria-pressed="true"] { border-color: var(--color-hoja); background: #eef6e8; box-shadow: inset 0 0 0 1px var(--color-hoja); }
+.boton { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: 999px; background: var(--color-puna); color: #fff; font-weight: 600; padding: .8rem 1.4rem; }
+.boton:hover { background: var(--color-puna-700); }
+.boton:disabled { opacity: .6; }
+.boton-suave { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; border: 1px solid rgb(29 77 53 / .3); background: #fff; color: var(--color-puna); font-weight: 600; padding: .55rem 1rem; }
+.boton-suave:hover { background: var(--color-salvia); }
+}

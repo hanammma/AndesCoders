@@ -121,7 +121,7 @@ export default function Inicio() {
       {/* Cómo funciona */}
       <section id="como" className="seccion">
         <div className="contenedor">
-          <Encabezado ante="Cómo funciona" bajada="Sin servidor y sin cuentas: el modelo corre en tu celular.">De 27 km a 3 km, <em>en tres pasos.</em></Encabezado>
+          <Encabezado ante="Cómo funciona" bajada="El pronóstico corre en tu celular, sin servidor y sin cuentas.">De 27 km a 3 km, <em>en tres pasos.</em></Encabezado>
           <ol className="mt-12 grid gap-4 md:grid-cols-3">
             {PASOS.map((p) => (
               <li key={p.n} className="ficha flex flex-col p-7">
@@ -150,6 +150,23 @@ export default function Inicio() {
                 <span className="mt-5 font-semibold text-[color:var(--acento)]">Abrir <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">→</span></span>
               </a>
             ))}
+          </div>
+          <div className="tono-oscuro mt-4 grid gap-6 rounded-3xl bg-puna p-7 text-white md:grid-cols-[minmax(0,1fr)_auto] md:items-center sm:p-9">
+            <div>
+              <p className="antetitulo">La comunidad también avisa</p>
+              <h3 className="mt-2 text-[clamp(26px,3vw,36px)] font-extrabold">Quien vive la helada <em>la reporta.</em></h3>
+              <ul className="mt-5 grid gap-4 text-white/85 lg:grid-cols-3">
+                {[["camara", "Agricultores y pastores reportan con foto y ubicación, sin correo ni contraseña. Sin señal, se envía después."],
+                  ["municipalidad", "La municipalidad ve los casos de su distrito, llama a quien pide apoyo y actualiza los teléfonos de emergencia."],
+                  ["termometro", "Cada reporte se compara con lo que Qasa pronosticó: así el modelo aprende de los Andes reales."]].map(([i, t]) => (
+                  <li key={i} className="flex gap-3"><Insignia nombre={i} size={40} oscuro className="shrink-0" /><span>{t}</span></li>
+                ))}
+              </ul>
+            </div>
+            <div className="flex flex-wrap gap-3 md:flex-col">
+              <a href="/reportar" className="rounded-full bg-brote px-5 py-2.5 text-center font-semibold text-puna-900 hover:bg-[#9bd34f]">Reportar</a>
+              <a href="/panel" className="rounded-full border border-white/40 px-5 py-2.5 text-center font-semibold hover:bg-white/10">Panel municipal</a>
+            </div>
           </div>
         </div>
       </section>

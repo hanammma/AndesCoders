@@ -7,6 +7,8 @@ const SECCIONES = [
   { href: "/municipalidad", t: "Municipalidad" },
   { href: "/agricultor", t: "Agricultor" },
   { href: "/pastor", t: "Pastor" },
+  { href: "/reportar", t: "Reportar" },
+  { href: "/panel", t: "Panel municipal" },
 ];
 
 // Barra superior de las pantallas de la app.

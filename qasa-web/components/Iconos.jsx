@@ -143,6 +143,33 @@ const DIBUJOS = {
       <path d="M9 16v-2.5M12 16v-5M15 16v-3.5" stroke="#3f8f3a" strokeWidth="1.8" strokeLinecap="round" />
     </>
   ),
+  granizo: (
+    <>
+      <path d="M7 13.5a4 4 0 0 1-.4-8 5 5 0 0 1 9.6 1.2A3.5 3.5 0 0 1 17 13.5z" fill="#dfe9ef" {...T} />
+      <circle cx="8.5" cy="17" r="1.3" fill="#ffffff" {...T} strokeWidth="1.1" /><circle cx="12.5" cy="19.5" r="1.3" fill="#ffffff" {...T} strokeWidth="1.1" /><circle cx="15.5" cy="16.5" r="1.3" fill="#ffffff" {...T} strokeWidth="1.1" />
+    </>
+  ),
+  nevada: (
+    <>
+      <path d="M7 13a4 4 0 0 1-.4-8 5 5 0 0 1 9.6 1.2A3.5 3.5 0 0 1 17 13z" fill="#dfe9ef" {...T} />
+      <path d="M8.5 15.5v4M6.8 17.5h3.4M15 15.5v4M13.3 17.5h3.4" stroke="#2a7fbf" strokeWidth="1.5" strokeLinecap="round" />
+    </>
+  ),
+  telefono: (
+    <path d="M6.5 3.5h3l1.5 4-2 1.3a11 11 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" fill="#8cc63f" {...T} />
+  ),
+  camara: (
+    <>
+      <path d="M3.5 8.5a2 2 0 0 1 2-2h2l1.5-2h6l1.5 2h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z" fill="#ffffff" {...T} />
+      <circle cx="12" cy="13" r="3.5" fill="#8cc63f" {...T} />
+    </>
+  ),
+  usuario: (
+    <>
+      <circle cx="12" cy="8.5" r="4" fill="#f2d27a" {...T} />
+      <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0z" fill="#8cc63f" {...T} />
+    </>
+  ),
   ubicacion: (
     <>
       <path d="M12 21s-6.5-6.3-6.5-11a6.5 6.5 0 0 1 13 0C18.5 14.7 12 21 12 21z" fill="#7a2e6e" {...T} />

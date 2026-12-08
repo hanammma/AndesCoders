@@ -1,11 +1,13 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NIVELES, PUEBLOS, buscarPueblo, zonaPueblo, f1, miles, horaLima } from "../lib/motor";
 import Icono, { Insignia } from "./Iconos";
 import { usePronostico, usePueblo } from "./usePronostico";
 import { Barra, Noche, Cargando, Semaforo, Leyenda, ElegirPueblo, Pie, Portada, Dato } from "./Marco";
 import MapaRiesgo from "./MapaRiesgo";
 import Asistente from "./Asistente";
+import Contactos from "./Contactos";
+import { guardarPronostico } from "../lib/comunidad";
 
 // Pantalla del agricultor (modo "cultivo") o del pastor (modo "animal").
 export default function PantallaZona({ modo, ruta, titulo, banda }) {
@@ -17,6 +19,9 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
   const puntos = useMemo(() => (R ? PUEBLOS.map((q) => {
     const k = zonaPueblo(R, q, banda); return { n: q.n, lat: q.lat, lon: q.lon, nivel: k ? Math.max(k.nivel, 0) : -1 };
   }) : []), [R, banda]);
+
+  // lo que Qasa dijo para este pueblo se adjunta a los reportes de la comunidad (validación del modelo)
+  useEffect(() => { if (zona) guardarPronostico({ pueblo: p.n, tmin: zona.tmin, nivel, ejemplo: !!R.ejemplo }); }, [zona, p.n, nivel, R]);
 
   const [pdf, setPdf] = useState(false);
   async function descargar() {
@@ -82,6 +87,18 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
             <div className="lg:sticky lg:top-20 lg:self-start"><Asistente zona={zona} horas={R.horas} pueblo={p.n} modo={modo} ejemplo={R.ejemplo} /></div>
           </div>
         )}
+        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <section aria-labelledby="t-reportar" className="tono-oscuro flex flex-col rounded-3xl bg-puna p-6 text-white sm:p-7">
+            <p className="antetitulo">Tu experiencia cuenta</p>
+            <h2 id="t-reportar" className="mt-1 text-2xl font-extrabold">¿Ya heló <em>o lo ves venir?</em></h2>
+            <p className="mt-2 flex-1 text-white/85">Reporta con foto y ubicación. Tu municipalidad lo ve al momento, tus vecinos reciben la alerta y Qasa aprende a avisar mejor. Funciona aunque no tengas señal: se envía cuando vuelve.</p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              <a href="/reportar" className="inline-flex items-center gap-2 rounded-full bg-brote px-5 py-2.5 font-semibold text-puna-900 hover:bg-[#9bd34f]"><Icono nombre="camara" size={20} /> Reportar lo que veo</a>
+              <a href="/reportar" className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 font-semibold hover:bg-white/10">Pedir apoyo</a>
+            </div>
+          </section>
+          <Contactos distrito={p.n} />
+        </div>
       </main>
       <Pie />
     </>

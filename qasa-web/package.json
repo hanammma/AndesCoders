@@ -8,6 +8,7 @@
     "start": "next start"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "jspdf": "^2.5.2",
     "leaflet": "^1.9.4",
     "next": "^15.5.29",
