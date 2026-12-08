@@ -38,8 +38,8 @@ export default function BarraInicio() {
     <header className={`fixed inset-x-0 z-[1100] transition-all duration-500 print:hidden ${abajo ? "top-3 px-3" : "top-0 px-0"} ${oculta ? "-translate-y-[140%]" : "translate-y-0"}`}
       onFocusCapture={() => setOculta(false)}>
       <nav className={`mx-auto flex items-center justify-between gap-3 transition-all duration-500 ${abajo
-        ? `${claro ? "vidrio-claro text-[#13201b]" : "vidrio-barra text-white"} max-w-[1100px] rounded-full py-2 pl-5 pr-2`
-        : "contenedor max-w-[1200px] border border-transparent py-4 text-white"}`}>
+        ? `${claro ? "vidrio-claro text-[#13201b]" : "vidrio-barra text-white"} max-w-[1504px] rounded-full py-2 pl-5 pr-2`
+        : "contenedor border border-transparent py-4 text-white"}`}>
         <a href="#" className={`flex items-center font-display text-2xl font-extrabold tracking-tight transition-all duration-300 ${abajo ? "gap-2" : "gap-0"}`}>
           <span className={`grid place-items-center rounded-full font-display ${claro && abajo ? "bg-puna text-brote" : "bg-brote text-puna-900"} transition-all duration-300 ${abajo ? "h-7 w-7 text-sm" : "h-0 w-0 text-[0px] opacity-0"}`}>Q</span>
           Qasa

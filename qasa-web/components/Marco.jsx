@@ -34,8 +34,8 @@ export function Noche({ R, ejemplo, ruta, oscuro }) {
   if (oscuro)
     return (
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px]">
-        <span className="inline-flex items-center gap-2"><Insignia nombre="luna" size={28} oscuro />
-          <b>{R ? R.origen : "Calculando…"}</b>{R && <span className="opacity-70">· de 6 p.&nbsp;m. a 7 a.&nbsp;m.</span>}</span>
+        <span className="flex min-w-0 items-start gap-2"><Insignia nombre="luna" size={28} oscuro className="mt-0.5" />
+          <span className="min-w-0"><b>{R ? R.origen : "Calculando…"}</b>{R && <span className="whitespace-nowrap opacity-70"> · de 6 p.&nbsp;m. a 7 a.&nbsp;m.</span>}</span></span>
         <a href={ejemplo ? ruta : `${ruta}?demo=1`} className="rounded-full bg-white/10 px-3 py-1 font-semibold text-brote hover:bg-white/20 print:hidden">
           {ejemplo ? "Ver la noche de hoy →" : "Ver una noche fría real →"}
         </a>
@@ -168,11 +168,11 @@ function Andenes() {
 // Dato con insignia redonda (temperatura, hora, humedad, viento…)
 export function Dato({ ico, etiqueta, valor, nota, oscuro, fondo }) {
   return (
-    <div className={`flex items-center gap-3 rounded-2xl p-3.5 ${oscuro ? "vidrio" : "ficha"}`}>
-      <Insignia nombre={ico} size={44} oscuro={oscuro} />
+    <div className={`flex items-center gap-2.5 rounded-2xl p-3 sm:gap-3 sm:p-3.5 ${oscuro ? "vidrio" : "ficha"}`}>
+      <Insignia nombre={ico} size={36} oscuro={oscuro} />
       <div className="min-w-0 leading-tight">
         <div className={`text-[13px] ${oscuro ? "text-white/75" : "opacity-70"}`}>{etiqueta}</div>
-        <div className="font-display text-[22px] font-extrabold">{valor}</div>
+        <div className="whitespace-nowrap font-display text-[17px] font-extrabold min-[420px]:text-[19px] sm:text-[22px]">{valor}</div>
         {nota && <div className={`text-xs ${oscuro ? "text-white/65" : "opacity-60"}`}>{nota}</div>}
       </div>
     </div>

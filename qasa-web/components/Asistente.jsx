@@ -2,7 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NIVELES, f1, miles } from "../lib/motor";
 import Icono from "./Iconos";
-import { enlaceWhatsApp, textoZona } from "../lib/mensajes";
+import { textoZona } from "../lib/mensajes";
+import Compartir from "./Compartir";
 import { CULTIVOS, ETAPAS, ANIMALES } from "../lib/consejos";
 import {
   leerNoche, resumenNoche, temporada, riesgoCultivo, accionesTarde, accionesMadrugada, DESPUES_HELADA,
@@ -60,7 +61,7 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
       ...(id === "papa" ? [pregunta("¿Hay riesgo de rancha?", () => rancha(c))] : []),
       pregunta(`Más sobre la ${cu.nombre.toLowerCase()}`, () => ({ lista: cu.extra })),
       pregunta("¿Qué pasa en esta temporada?", () => temporada(c, modo)),
-      { t: "Compartir por WhatsApp", href: whatsapp(cu.nombre, nivel, accionesTarde(c, nivel).lista) },
+      { t: "Compartir", compartir: whatsapp(cu.nombre, nivel, accionesTarde(c, nivel).lista) },
       { t: "Otro cultivo", f: inicio },
     ]);
   }
@@ -75,7 +76,7 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
       pregunta("¿Y en la mañana?", () => ({ lista: ["Suelta a los animales cuando salga el sol y el pasto ya no tenga escarcha.", "Rompe el hielo de los bebederos.", "Revisa a las crías: si alguna está débil, fría o con diarrea, abrígala y llama al promotor pecuario."] })),
       pregunta("¿Cómo será la noche?", () => resumenNoche(c)),
       pregunta("¿Qué pasa en esta temporada?", () => temporada(c, modo)),
-      { t: "Compartir por WhatsApp", href: whatsapp(ANIMALES[id].nombre, r.nivel, r.lista) },
+      { t: "Compartir", compartir: whatsapp(ANIMALES[id].nombre, r.nivel, r.lista) },
       { t: "Otros animales", f: inicio },
     ]);
   }
@@ -96,7 +97,7 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
     const url = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}?pueblo=${encodeURIComponent(pueblo)}${ejemplo ? "&demo=1" : ""}` : "";
     const madrugada = modo === "animal" ? [] : (accionesMadrugada(c, n).lista || []);
     const despues = modo === "animal" || n === 0 ? [] : DESPUES_HELADA.lista.slice(0, 3);
-    return enlaceWhatsApp(textoZona({ pueblo, titulo: (modo === "animal" ? "tus " : "tu ") + titulo.toLowerCase(), nivel: n, tmin: c.tmin, hora: c.hora, R: { ejemplo, horas }, tarde: acciones, madrugada, despues, url }));
+    return (textoZona({ pueblo, titulo: (modo === "animal" ? "tus " : "tu ") + titulo.toLowerCase(), nivel: n, tmin: c.tmin, hora: c.hora, R: { ejemplo, horas }, tarde: acciones, madrugada, despues, url }));
   }
 
   return (
@@ -115,8 +116,8 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
         ))}
       </div>
       <div className="flex flex-wrap gap-2 border-t border-black/10 bg-white/70 p-3">
-        {opciones.map((o) => o.href
-          ? <a key={o.t} href={o.href} target="_blank" rel="noopener" className="rounded-full bg-[#1f8a4c] px-4 py-2 text-[15px] font-semibold text-white hover:bg-[#19733f]">{o.t}</a>
+        {opciones.map((o) => o.compartir
+          ? <Compartir key={o.t} texto={o.compartir} claro compacto />
           : <button key={o.t} onClick={o.f} className="inline-flex items-center gap-2 rounded-full border border-puna/40 bg-white px-4 py-2 text-[15px] font-semibold text-puna hover:bg-hielo-50">{o.ico && <Icono nombre={o.ico} size={24} />}{o.t}</button>)}
       </div>
       <form onSubmit={preguntar} className="flex gap-2 bg-white/70 px-3 pb-3">
