@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Barra, Portada, Pie, ElegirPueblo } from "../../components/Marco";
 import Icono, { Insignia } from "../../components/Iconos";
+import Vecinos from "../../components/Vecinos";
 import Contactos from "../../components/Contactos";
 import { TIPOS, SEVERIDAD, ESTADOS, tipoDe, tiposDe, nombresTipos, fechaCorta, ultimoPronostico } from "../../lib/comunidad";
 import * as D from "../../lib/datos";
@@ -11,7 +12,7 @@ export default function Reportar() {
   const [yo, setYo] = useState(undefined);       // undefined: cargando · null: sin registrar
   const [editar, setEditar] = useState(false);
   const [mios, setMios] = useState([]);
-  const [zona, setZona] = useState([]);
+  const [version, setVersion] = useState(0);
   const [cola, setCola] = useState(0);
   const [aviso, setAviso] = useState(null);
   const t = useT();
@@ -19,8 +20,7 @@ export default function Reportar() {
   async function recargar(p = yo) {
     if (!p) return;
     setCola(D.enCola());
-    const [a, b] = await Promise.all([D.misReportes().catch(() => []), D.alertasComunidad(p.distrito).catch(() => [])]);
-    setMios(a); setZona(b);
+    setMios(await D.misReportes().catch(() => [])); setVersion((v) => v + 1);
   }
   useEffect(() => {
     D.perfilComunidad().then((p) => { setYo(p); recargar(p); }).catch(() => setYo(null));
@@ -69,7 +69,7 @@ export default function Reportar() {
           <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
             <Formulario yo={yo} onEnviado={(r) => { setAviso(r.enCola ? t("Sin señal: guardamos tu reporte en el celular y se enviará solo cuando vuelva el internet.", "Señal mana kanqantsu: celularnikichaw waqaychashqa, internet kutimuptin kachakunqa.") : t("Reporte enviado. Tu municipalidad ya puede verlo.", "Willakuyniki chaarqanmi. Municipalidadniki rikanqanam.")); recargar(); window.scrollTo({ top: 0, behavior: "smooth" }); }} />
             <div className="space-y-6">
-              <AlertaZona reportes={zona} distrito={yo.distrito} mios={mios.map((r) => r.id)} onConfirmar={async (id) => { await D.confirmarReporte(id); recargar(); }} />
+              <Vecinos distrito={yo.distrito} mios={mios.map((r) => r.id)} version={version} />
               <MisReportes reportes={mios} />
               <Contactos distrito={yo.distrito} />
             </div>
@@ -123,22 +123,23 @@ function Registro({ yo, onListo, onCancelar }) {
 
 // ── Nuevo reporte ──
 function Formulario({ yo, onEnviado }) {
-  const vacio = { tipos: ["helada"], severidad: 2, cultivo: "", descripcion: "", pide_apoyo: false, personas: "" };
+  const vacio = { tipos: [], severidad: 2, cultivo: "", descripcion: "", pide_apoyo: false, personas: "" };
   const [f, setF] = useState(vacio);
   const [foto, setFoto] = useState(null), [vista, setVista] = useState(null);
   const [lugar, setLugar] = useState(null), [buscando, setBuscando] = useState(false), [errLugar, setErrLugar] = useState(null);
   const [enviando, setEnviando] = useState(false), [error, setError] = useState(null);
+  const [fotoVecinos, setFotoVecinos] = useState(true), [nombreVecinos, setNombreVecinos] = useState(true);
+  const primerNombre = (yo.nombre || "").trim().split(/\s+/)[0].slice(0, 40);
   const archivo = useRef(null);
   const t = useT(), tr = t;
   const tiene = (id) => f.tipos.includes(id);
-  const soloSenalApoyo = f.tipos.every((x) => x === "senal" || x === "apoyo");
+  const soloSenalApoyo = !f.tipos.length || f.tipos.every((x) => x === "senal" || x === "apoyo");
   const conAnimales = tiene("animales"), conChacra = f.tipos.some((x) => ["helada", "dano_cultivo", "granizo", "nevada"].includes(x));
   const queAfecta = conAnimales && conChacra ? t("¿Qué cultivos, pastos o animales?", "¿Ima chakrakuna, qachukuna o uywakunataq?")
     : conAnimales ? t("¿Qué animales?", "¿Ima uywakunataq?") : conChacra ? t("¿Qué cultivo o pasto?", "¿Ima chakrataq o qachutaq?") : null;
-  // Marca o desmarca una opción; siempre queda al menos una.
+  // Marca o desmarca una opción.
   function alternar(id) {
     const tipos = tiene(id) ? f.tipos.filter((x) => x !== id) : [...f.tipos, id];
-    if (!tipos.length) return;
     setF({ ...f, tipos, pide_apoyo: id === "apoyo" ? !tiene(id) || f.pide_apoyo : f.pide_apoyo });
   }
 
@@ -156,6 +157,7 @@ function Formulario({ yo, onEnviado }) {
   }
   async function enviar(e) {
     e.preventDefault(); setError(null);
+    if (!f.tipos.length) return setError(t("Marca al menos una cosa que viste.", "Rikarqanqaykita hukllatapis akray."));
     if (tiene("apoyo") && !f.descripcion.trim()) return setError(t("Cuéntanos qué apoyo necesitas.", "¿Ima yanapakuytataq munanki? Willamay."));
     setEnviando(true);
     const pr = ultimoPronostico(yo.distrito);
@@ -165,6 +167,7 @@ function Formulario({ yo, onEnviado }) {
       lat: lugar?.lat ?? null, lon: lugar?.lon ?? null,
       pide_apoyo: f.pide_apoyo || tiene("apoyo"), personas: f.personas ? +f.personas : null,
       tmin_qasa: pr ? +pr.tmin.toFixed(1) : null, nivel_qasa: pr ? pr.nivel : null,
+      foto_publica: !!foto && fotoVecinos, nombre_publico: nombreVecinos && primerNombre ? primerNombre : null,
     };
     try { const r = await D.enviarReporte(rep, foto); setF(vacio); setFoto(null); setVista(null); setLugar(null); onEnviado(r); }
     catch (err) { setError("No se pudo enviar: " + err.message); } finally { setEnviando(false); }
@@ -255,49 +258,26 @@ function Formulario({ yo, onEnviado }) {
         )}
       </div>
 
+      <fieldset className="mt-5 rounded-2xl border border-black/10 p-4 dark:border-white/15">
+        <legend className="px-1 font-semibold">{t("Qué ven tus vecinos", "Llaqtamasikikuna ima rikayanqa")}</legend>
+        <label className="flex cursor-pointer items-start gap-3 py-1">
+          <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#2f6b3f]" checked={nombreVecinos} onChange={(e) => setNombreVecinos(e.target.checked)} />
+          <span>{t(`Mostrar mi nombre (solo "${primerNombre}")`, `Sutiita rikachiy ("${primerNombre}" kayllata)`)}</span>
+        </label>
+        {foto && (
+          <label className="flex cursor-pointer items-start gap-3 py-1">
+            <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-[#2f6b3f]" checked={fotoVecinos} onChange={(e) => setFotoVecinos(e.target.checked)} />
+            <span>{t("Mis vecinos pueden ver la foto", "Llaqtamasiikuna fotota rikayta puedeyan")}</span>
+          </label>
+        )}
+        <p className="mt-1 text-sm opacity-70">{t("Tu celular y tu ubicación exacta solo los ve la municipalidad.", "Celularniykita, maychaw kanqaykitaqa municipalidadllam rikan.")}</p>
+      </fieldset>
+
       {error && <p role="alert" className="mt-4 rounded-2xl bg-[#fdecee] px-4 py-2.5 text-[#5c1019]">{error}</p>}
       <button className="boton mt-6 w-full text-[17px] sm:w-auto" disabled={enviando}>
         <Icono nombre="reporte" size={20} trazo="#ffffff" /> {enviando ? t("Enviando…", "Kachakaa…") : t("Enviar reporte", "Willakuyta kachay")}
       </button>
     </form>
-  );
-}
-
-// ── Alerta comunitaria: lo que reportan los vecinos (sin datos personales) ──
-function AlertaZona({ reportes, distrito, mios, onConfirmar }) {
-  const [hecho, setHecho] = useState({});
-  const t = useT();
-  const ult = reportes.filter((r) => Date.now() - new Date(r.creado) < 3 * 864e5);
-  return (
-    <section aria-labelledby="t-alerta" className="ficha p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div><p className="antetitulo">{t("Alerta de la comunidad", "Llaqtapa alertan")}</p><h2 id="t-alerta" className="mt-1 text-2xl font-extrabold">{t(<>Lo que ven <em>tus vecinos</em></>, <>Llaqtamasikikuna <em>rikayanqan</em></>)}</h2></div>
-        <Insignia nombre="campana" size={44} />
-      </div>
-      <p className="mt-1 text-sm opacity-70">{t(`Reportes en ${distrito} de los últimos 15 días.`, `${distrito} markachaw, 15 junaqpa willakuyninkuna.`)}{ult.length > 0 && <b> {t(`${ult.length} en los últimos 3 días.`, `${ult.length} 3 junaqllachaw.`)}</b>}</p>
-      {!reportes.length && <p className="mt-3 rounded-2xl bg-salvia px-4 py-3 text-[15px]">{t("Nadie ha reportado todavía. Sé el primero si ves algo.", "Manaraq pipis willakuntsu. Imatapis rikarqa, punta willakuq kay.")}</p>}
-      <ul className="mt-3 space-y-2.5">
-        {reportes.slice(0, 8).map((r) => {
-          const tp = tipoDe(r.tipo), s = SEVERIDAD[(r.severidad || 1) - 1];
-          return (
-            <li key={r.id} className="flex gap-3 rounded-2xl border border-black/10 p-3">
-              <Icono nombre={tp.ico} size={30} className="mt-0.5 shrink-0" />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 font-semibold">{nombresTipos(r, t)}{tiposDe(r).some((x) => x !== "senal" && x !== "apoyo") && <span className="flex items-center gap-1 text-sm font-normal opacity-80"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{t(s.t, s.qu).toLowerCase()}</span>}</div>
-                <div className="text-sm opacity-70">{[r.comunidad, fechaCorta(r.creado)].filter(Boolean).join(" · ")}</div>
-                {r.descripcion && <p className="mt-1 text-[15px]">{r.descripcion}</p>}
-                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                  {r.confirmaciones > 0 && <span className="opacity-75">{r.confirmaciones} {t(r.confirmaciones > 1 ? "vecinos también lo vieron" : "vecino también lo vio", "llaqtamasi rikarqanmi")}</span>}
-                  {!mios.includes(r.id) && (hecho[r.id]
-                    ? <span className="font-semibold text-hoja">{t("Gracias por confirmar", "Yusulpaa")}</span>
-                    : <button onClick={async () => { setHecho({ ...hecho, [r.id]: 1 }); await onConfirmar(r.id); }} className="rounded-full border border-puna/30 px-3 py-1 font-semibold text-puna hover:bg-salvia">{t("Yo también lo vi", "Noqapis rikarqaa")}</button>)}
-                </div>
-              </div>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
 

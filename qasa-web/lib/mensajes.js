@@ -13,11 +13,27 @@ export function fechaNoche(R) {
 }
 
 const MARCA = ["SIN RIESGO", "HELADA LEVE", "HELADA MODERADA", "HELADA FUERTE"];
+const MARCA_QU = ["MANA QASA", "ICHIK QASA", "CHAWPI QASA", "HATUN QASA"];
+const num = (xs) => xs.map((x, i) => `${i + 1}. ${x}`);
+// Une los dos bloques: primero el del idioma de quien envía.
+const dos = (es, qu, idioma) => (idioma === "qu" ? [...qu, "", ...es] : [...es, "", ...qu]);
 
-export function textoMunicipal(R, filas, ambito, url) {
+// Acciones clave en runasimi (quechua de Áncash), cortas para el WhatsApp. Deben revisarlas hablantes de la zona.
+function accionesQu(nivel, animal) {
+  if (nivel <= 0) return ["Imayaqpis rikaykalla."];
+  return [
+    animal ? "Uywa uñakunata wasiman, kanchaman wichqay, chaki ichuwan." : "Chisyaqpa (3 - 5 p. m.) ichikta qarpay.",
+    ...(nivel >= 2 && !animal ? ["Uchuk o tikayaq yurakunata ichuwan, costalwan, plastikowan qatay."] : []),
+    "Wamrakunata, machukunata, qishyaqkunata qatay.",
+    animal ? "Paqarin, inti lluqsiptinna qachuman qarqoy." : "Qasawan yurakunata ama chaqchuytsu.",
+  ];
+}
+
+export function textoMunicipal(R, filas, ambito, url, idioma = "es") {
   const max = filas.reduce((m, f) => Math.max(m, f.nivel), 0);
   const fecha = fechaNoche(R).replace(/^noche del /, "");
-  const L = ["*QASA · ALERTA DE HELADA*", `_${fecha[0].toUpperCase() + fecha.slice(1)}, de 6 p. m. a 7 a. m._`, `_${ambito}_`, ""];
+  const cab = ["*QASA · ALERTA DE HELADA · QASA WILLAKUY*", `_${fecha[0].toUpperCase() + fecha.slice(1)}, de 6 p. m. a 7 a. m._`, `_${ambito}_`, ""];
+  const L = ["*CASTELLANO*"];
   if (max === 0) {
     L.push("*SIN HELADA ESTA NOCHE*", "Mínimas sobre 3 °C en las chacras de todos los pueblos.", "Monitoreo normal.", "");
   } else {
@@ -45,24 +61,39 @@ export function textoMunicipal(R, filas, ambito, url) {
       "1. Esperar 2 o 3 días antes de dar la chacra por perdida.",
       "2. Reportar daños a la municipalidad.", "");
   }
-  L.push("*Municipalidad:* " + APOYO_MUNICIPAL[max], "");
-  if (url) L.push("Mapa por pueblo:", url, "");
-  L.push("_Qasa · pronóstico 3 km con IA. Consejos generales; valídelos con la Agencia Agraria._");
-  return L.join("\n");
+  L.push("*Municipalidad:* " + APOYO_MUNICIPAL[max]);
+
+  // Bloque corto en runasimi: lo esencial.
+  const Q = ["*RUNASIMICHAW*"];
+  if (max === 0) Q.push("Kanan tsakay manam qasanqatsu. Llapan markakunachaw 3 °C-pita masmi.");
+  else {
+    for (const n of [3, 2, 1]) {
+      const g = filas.filter((f) => f.nivel === n);
+      if (g.length) Q.push(`*${MARCA_QU[n]}:* ` + g.slice(0, 8).map((f) => `${f.n} ${f1(f.k.tmin)} °C`).join(", ") + (g.length > 8 ? ` (+${g.length - 8})` : ""));
+    }
+    Q.push("", "*Kanan chisyaq ruranapaq:*", ...num(accionesQu(max, false)), "Willakuykunata municipalidadman kachay.");
+  }
+
+  const F = [""];
+  if (url) F.push("Mapa por pueblo / Markakunapa mapan:", url, "");
+  F.push("_Qasa · pronóstico 3 km con IA. Consejos generales; valídelos con la Agencia Agraria._");
+  return [...cab, ...dos(L, Q, idioma), ...F].join("\n");
 }
 
 // Mensaje del agricultor o pastor: su zona, qué hacer hoy y en la madrugada.
-export function textoZona({ pueblo, titulo, nivel, tmin, hora, R, tarde = [], madrugada = [], despues = [], url }) {
+export function textoZona({ pueblo, titulo, nivel, tmin, hora, R, tarde = [], madrugada = [], despues = [], url, animal = false, idioma = "es" }) {
   const fecha = fechaNoche(R).replace(/^noche del /, "");
-  const num = (xs) => xs.map((x, i) => `${i + 1}. ${x}`);
-  const L = [`*QASA · ${pueblo.toUpperCase()}*`, `_${fecha[0].toUpperCase() + fecha.slice(1)}_`, "",
-    `*${MARCA[nivel]}* para ${titulo}`, `Mínima de *${f1(tmin)} °C* hacia las ${hora}.`, ""];
+  const cab = [`*QASA · ${pueblo.toUpperCase()}*`, `_${fecha[0].toUpperCase() + fecha.slice(1)}_`, ""];
+  const L = ["*CASTELLANO*", `*${MARCA[nivel]}* para ${titulo}`, `Mínima de *${f1(tmin)} °C* hacia las ${hora}.`, ""];
   if (tarde.length) L.push("*QUÉ HACER HOY*", ...num(tarde), "");
   if (madrugada.length) L.push("*EN LA MADRUGADA*", ...num(madrugada), "");
   if (despues.length) L.push("*SI YA HELÓ*", ...num(despues), "");
-  if (url) L.push("Ver mi zona:", url, "");
-  L.push("_Qasa · consejos generales; valídelos con la Agencia Agraria._");
-  return L.join("\n");
+  while (L[L.length - 1] === "") L.pop();
+  const Q = ["*RUNASIMICHAW*", `*${MARCA_QU[nivel]}* kanan tsakay ${pueblo}-chaw.`, `Aswan chiri *${f1(tmin)} °C*, ${hora} horaman.`, "", ...num(accionesQu(nivel, animal))];
+  const F = [""];
+  if (url) F.push("Ver mi zona / Markaata rikay:", url, "");
+  F.push("_Qasa · consejos generales; valídelos con la Agencia Agraria._");
+  return [...cab, ...dos(L, Q, idioma), ...F].join("\n");
 }
 
 // Dirección pública de Qasa: los enlaces de WhatsApp y de los PDF siempre apuntan aquí,

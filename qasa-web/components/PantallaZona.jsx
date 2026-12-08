@@ -7,6 +7,7 @@ import { Barra, Noche, Cargando, Semaforo, Leyenda, ElegirPueblo, Pie, Portada, 
 import MapaRiesgo from "./MapaRiesgo";
 import Asistente from "./Asistente";
 import Contactos from "./Contactos";
+import Vecinos from "./Vecinos";
 import { SITIO } from "../lib/mensajes";
 import { useT, Escuchar } from "./Idioma";
 import { leerNoche, accionesTarde } from "../lib/asistente";
@@ -99,6 +100,7 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
             <div className="lg:sticky lg:top-20 lg:self-start"><Asistente zona={zona} horas={R.horas} pueblo={p.n} modo={modo} ejemplo={R.ejemplo} /></div>
           </div>
         )}
+        <div className="mt-6"><Vecinos distrito={p.n} /></div>
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
           <section aria-labelledby="t-reportar" className="tono-oscuro flex flex-col rounded-3xl bg-puna p-6 text-white sm:p-7">
             <p className="antetitulo">{t("Tu experiencia cuenta", "Yachayniki allim")}</p>

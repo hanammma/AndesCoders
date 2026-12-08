@@ -87,16 +87,23 @@ async function subir(rep, foto) {
     const up = await c.storage.from("evidencias").upload(ruta, foto, { contentType: "image/jpeg" });
     if (up.error) fallo(up.error);
   }
-  const fila = { ...rep, foto: ruta };
+  let fila = { ...rep, foto: ruta };
   if (!fila.otros?.length) delete fila.otros;
+  if (!ruta) delete fila.foto_publica;
+  if (!fila.nombre_publico) delete fila.nombre_publico;
   let { data, error } = await c.from("reportes").insert(fila).select().single();
-  // Si la base aún no tiene la columna "otros" (falta correr supabase/varios-tipos.sql), se envía igual:
-  // los tipos extra van al final de la descripción.
-  if (error && fila.otros && /otros/.test(error.message || "")) {
-    const extra = fila.otros.map((id) => TIPOS.find((x) => x.id === id)?.t || id).join(", ");
-    const { otros, ...resto } = fila;
-    resto.descripcion = [resto.descripcion, `(También: ${extra})`].filter(Boolean).join(" ");
-    ({ data, error } = await c.from("reportes").insert(resto).select().single());
+  // Si la base aún no tiene alguna columna nueva (falta correr un .sql de supabase/), se envía igual sin ella.
+  // Los tipos extra ("otros") pasan al final de la descripción para no perderlos.
+  for (let i = 0; i < 3 && error; i++) {
+    const col = ["otros", "foto_publica", "nombre_publico"].find((k) => k in fila && (error.message || "").includes(k));
+    if (!col) break;
+    const { [col]: quitado, ...resto } = fila;
+    if (col === "otros") {
+      const extra = quitado.map((id) => TIPOS.find((x) => x.id === id)?.t || id).join(", ");
+      resto.descripcion = [resto.descripcion, `(También: ${extra})`].filter(Boolean).join(" ");
+    }
+    fila = resto;
+    ({ data, error } = await c.from("reportes").insert(fila).select().single());
   }
   if (error) fallo(error);
   return data;
@@ -127,7 +134,7 @@ export async function alertasComunidad(distrito) {
   if (!c) {
     const lim = Date.now() - 15 * 864e5;
     return leer(L.reportes, []).filter((r) => (!distrito || r.distrito === distrito) && new Date(r.creado) > lim)
-      .map(({ nombre, celular, foto, autor, ...r }) => r);
+      .map(({ nombre, celular, foto, autor, ...r }) => ({ ...r, foto_vecinos: r.foto_publica ? foto : null }));
   }
   let q = c.from("reportes_publicos").select("*").order("creado", { ascending: false }).limit(100);
   if (distrito) q = q.eq("distrito", distrito);
@@ -149,6 +156,9 @@ export async function resumenComunidad() {
 export async function confirmarReporte(id) {
   const c = nube();
   if (!c) { const t = leer(L.reportes, []); const r = t.find((x) => x.id === id); if (r) r.confirmaciones = (r.confirmaciones || 0) + 1; escribir(L.reportes, t); return; }
+  // Quien solo consulta también puede confirmar: se abre una sesión anónima del teléfono, sin pedir datos.
+  const { data: { session } } = await c.auth.getSession();
+  if (!session) { const r = await c.auth.signInAnonymously(); if (r.error) fallo(r.error); }
   const { error } = await c.rpc("confirmar_reporte", { p_id: id }); if (error) fallo(error);
 }
 

@@ -4,7 +4,7 @@ import { NIVELES, PROVINCIAS, PUEBLOS, zonaPueblo, f1, miles, horaLima, fechaLim
 import { APOYO_MUNICIPAL } from "../../lib/consejos";
 import { usePronostico } from "../../components/usePronostico";
 import { Barra, Noche, Cargando, Semaforo, Leyenda, Pie, Portada, NIVEL_QU, RANGO_QU } from "../../components/Marco";
-import { useT } from "../../components/Idioma";
+import { useT, useIdioma } from "../../components/Idioma";
 import Icono, { Insignia } from "../../components/Iconos";
 import MapaRiesgo from "../../components/MapaRiesgo";
 import Buscador from "../../components/Buscador";
@@ -22,6 +22,7 @@ const APOYO_QU = [
 export default function Municipalidad() {
   const { fase, R, error, ejemplo } = usePronostico();
   const t = useT();
+  const { idioma } = useIdioma();
   const [prov, setProv] = useState("");
   const [sel, setSel] = useState(null);
 
@@ -54,7 +55,7 @@ export default function Municipalidad() {
             <label htmlFor="prov" className="sr-only">{t("Provincia", "Provincia")}</label>
             <Buscador id="prov" ancho="sm:w-[280px]" valor={prov} onChange={setProv} placeholder={t("Busca una provincia…", "Provinciata ashiy…")} vacio={t("No hay esa provincia", "Manam tsay provincia kantsu")}
               opciones={[{ valor: "", etiqueta: t("Todas las provincias", "Llapan provinciakuna") }, ...PROVINCIAS.map((p) => ({ valor: p, etiqueta: p, detalle: ((k) => t(`${k} pueblo${k > 1 ? "s" : ""}`, `${k} marka`))(PUEBLOS.filter((x) => x.prov === p).length) }))]} />
-            {R && <Compartir texto={textoMunicipal(R, filas, ambito, enlace())} />}
+            {R && <Compartir texto={textoMunicipal(R, filas, ambito, enlace(), idioma)} />}
             {R && <button onClick={descargar} disabled={pdf}
               className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 font-semibold hover:bg-white/10"><Icono nombre="reporte" size={20} /> {pdf ? t("Preparando PDF…", "PDF-ta alistaykan…") : t("Descargar reporte PDF", "PDF willakuyta urakatsiy")}</button>}
           </div>

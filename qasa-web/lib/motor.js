@@ -80,7 +80,11 @@ export function cargarMotor() {
     const [st] = await Promise.all([fetch("/static.json").then((r) => r.json()), cargarScript(ORT_CDN + "ort.min.js")]);
     S = st;
     window.ort.env.wasm.wasmPaths = ORT_CDN;
-    sesion = await window.ort.InferenceSession.create("/modelo.onnx");
+    // El modelo corre en un hilo aparte (worker) para que la pantalla no se congele mientras calcula.
+    // Si el navegador no lo permite, corre en el hilo principal como antes.
+    window.ort.env.wasm.proxy = true;
+    try { sesion = await window.ort.InferenceSession.create("/modelo.onnx"); }
+    catch { window.ort.env.wasm.proxy = false; sesion = await window.ort.InferenceSession.create("/modelo.onnx"); }
     return S;
   })();
   return cargando;

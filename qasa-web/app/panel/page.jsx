@@ -184,7 +184,11 @@ function Caso({ r, abierto, onAbrir, onCambio }) {
   useEffect(() => { if (abierto && r.foto && !foto) D.urlFoto(r.foto).then(setFoto); }, [abierto, r.foto, foto]);
   async function cambiar(cambios) { setGuardando(true); try { await D.actualizarReporte(r.id, cambios); await onCambio(); } finally { setGuardando(false); } }
   const cel = (r.celular || "").replace(/\D/g, "");
-  const msj = encodeURIComponent(`Hola ${r.nombre?.split(" ")[0] || ""}, le escribimos de la Municipalidad de ${r.distrito} por su reporte de ${t.t.toLowerCase()} en Qasa.`);
+  // Mensaje en los dos idiomas: primero el que usa la municipalidad en la app.
+  const nom = r.nombre?.split(" ")[0] || "";
+  const es = `Hola ${nom}, le escribimos de la Municipalidad de ${r.distrito} por su reporte de ${nombresTipos(r, (x) => x).toLowerCase()} en Qasa. ¿Cómo está usted y su familia? ¿Qué apoyo necesita?`;
+  const qu = `Allillanchu ${nom}, ${r.distrito} municipalidadpitam qillqamuyaa, Qasachaw willakuyniykipita (${nombresTipos(r, (a, b) => b || a).toLowerCase()}). ¿Imanuylla kaykanki, familiaykipis? ¿Ima yanapakuytataq munanki?`;
+  const msj = encodeURIComponent(tr("es", "qu") === "qu" ? `${qu}\n\n${es}` : `${es}\n\n${qu}`);
   return (
     <li id={`caso-${r.id}`} className={`scroll-mt-24 rounded-2xl border ${r.pide_apoyo && r.estado !== "atendido" ? "border-[#d62839]/50 bg-[#fff8f8]" : "border-black/10"}`}>
       <button onClick={onAbrir} aria-expanded={abierto} className="flex w-full items-start gap-3 p-3.5 text-left">
