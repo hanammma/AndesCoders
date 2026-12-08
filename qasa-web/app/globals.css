@@ -113,3 +113,29 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
 .boton-suave { display: inline-flex; align-items: center; gap: .45rem; border-radius: 999px; border: 1px solid rgb(29 77 53 / .3); background: #fff; color: var(--color-puna); font-weight: 600; padding: .55rem 1rem; }
 .boton-suave:hover { background: var(--color-salvia); }
 }
+
+/* Modo oscuro del sistema: lo que tenía fondo claro fijo pasa a superficies oscuras para que el texto claro se lea */
+@media (prefers-color-scheme: dark) {
+  .opcion { background: rgb(255 255 255 / .04); border-color: rgb(255 255 255 / .14); color: #e6efe9; }
+  .opcion:hover { border-color: rgb(140 198 63 / .6); }
+  .opcion[aria-pressed="true"] { background: rgb(140 198 63 / .16); border-color: var(--color-brote); box-shadow: inset 0 0 0 1px var(--color-brote); }
+  .campo { background: #0f241b; color: #e6efe9; border-color: rgb(255 255 255 / .18); color-scheme: dark; }
+  .campo::placeholder { color: rgb(230 239 233 / .45); }
+  .campo:focus { border-color: var(--color-brote); box-shadow: 0 0 0 3px rgb(140 198 63 / .25); }
+  .boton-suave { background: transparent; color: var(--color-brote); border-color: rgb(140 198 63 / .45); }
+  .boton-suave:hover { background: rgb(255 255 255 / .06); }
+  .bg-salvia, .hover\:bg-salvia:hover { background-color: rgb(255 255 255 / .07); }
+  .bg-hielo-50 { background-color: rgb(255 255 255 / .06); }
+  .ficha .text-puna, .ficha .text-hoja { color: var(--color-brote); }
+  .ficha .border-puna\/30, .ficha .border-puna\/40 { border-color: rgb(140 198 63 / .45); }
+  .ficha .border-black\/10, .ficha .divide-black\/10 > * + * { border-color: rgb(255 255 255 / .1); }
+  .ficha .bg-white { background-color: rgb(255 255 255 / .06); border-color: rgb(255 255 255 / .18); }
+  /* avisos rojos (pide apoyo, errores): fondo rojizo oscuro y texto claro */
+  .bg-\[\#fdecee\], .bg-\[\#fff8f8\] { background-color: rgb(214 40 57 / .16); }
+  .text-\[\#5c1019\], .text-\[\#8a1b28\], .text-\[\#a11d2c\] { color: #ffc9cf; }
+  .bg-\[\#e1f3e5\] { background-color: rgb(76 175 106 / .18); } .text-\[\#1f5d2e\] { color: #b9ecc6; }
+  .bg-\[\#fdf0d9\] { background-color: rgb(242 194 48 / .14); } .text-\[\#6b4300\] { color: #ffe3a3; }
+  /* semáforo: en fondo oscuro, el amarillo y el verde del texto se aclaran */
+  :not(.bg-white) > .semaforo[data-nivel="1"] { color: #f2c230 !important; }
+  :not(.bg-white) > .semaforo[data-nivel="0"] { color: #7bd897 !important; }
+}

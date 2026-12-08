@@ -106,7 +106,7 @@ function Esqueleto({ forma }) {
 export function Semaforo({ nivel, grande = false }) {
   const n = NIVELES[nivel];
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full font-bold ${grande ? "px-4 py-1.5 text-lg" : "px-3 py-0.5 text-sm"}`}
+    <span data-nivel={nivel} className={`semaforo inline-flex items-center gap-2 rounded-full font-bold ${grande ? "px-4 py-1.5 text-lg" : "px-3 py-0.5 text-sm"}`}
       style={{ background: n.color + "26", color: nivel === 1 ? "#6b5200" : n.color === "#4caf6a" ? "#1f6b35" : n.color }}>
       <span className={`inline-block rounded-full ${grande ? "h-3.5 w-3.5" : "h-2.5 w-2.5"}`} style={{ background: n.color }} />
       {n.nombre}
