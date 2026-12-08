@@ -7,8 +7,8 @@ import { Barra, Noche, Cargando, Semaforo, Leyenda, Pie, Portada } from "../../c
 import Icono, { Insignia } from "../../components/Iconos";
 import MapaRiesgo from "../../components/MapaRiesgo";
 import Buscador from "../../components/Buscador";
+import { enlaceWhatsApp, textoMunicipal } from "../../lib/mensajes";
 
-const EMOJI = ["🟢", "🟡", "🟠", "🔴"];
 
 export default function Municipalidad() {
   const { fase, R, error, ejemplo } = usePronostico();
@@ -26,13 +26,14 @@ export default function Municipalidad() {
 
   const cuenta = [3, 2, 1, 0].map((n) => filas.filter((f) => f.nivel === n).length);
 
-  function mensajeWhatsApp() {
-    const fecha = R.ejemplo ? "noche del 1 al 2 de agosto de 2024" : `noche del ${fechaLima(R.horas[0])}`;
-    const lineas = filas.filter((f) => f.nivel >= 1).map((f) => `${EMOJI[f.nivel]} ${f.n}: ${f1(f.k.tmin)} °C a las ${horaLima(f.k.hora)}`);
-    const txt = `❄️ Qasa · Alerta de helada · ${fecha}\n` +
-      (lineas.length ? lineas.join("\n") : "Sin helada en las zonas de cultivo.") +
-      `\n\nRiegue por la tarde, cubra los cultivos y abrigue a niños, mayores y crías.`;
-    return "https://wa.me/?text=" + encodeURIComponent(txt);
+  const ambito = prov ? `provincia ${prov}` : "Cordillera Blanca";
+  const enlace = () => (typeof window !== "undefined" ? `${window.location.origin}/municipalidad${R?.ejemplo ? "?demo=1" : ""}` : "");
+  const mensajeWhatsApp = () => enlaceWhatsApp(textoMunicipal(R, filas, ambito, enlace()));
+  const [pdf, setPdf] = useState(false);
+  async function descargar() {
+    setPdf(true);
+    try { const { descargarReporte } = await import("../../lib/reporte"); await descargarReporte({ R, filas, ambito, url: enlace() }); }
+    finally { setPdf(false); }
   }
 
   return (
@@ -46,8 +47,8 @@ export default function Municipalidad() {
               opciones={[{ valor: "", etiqueta: "Todas las provincias" }, ...PROVINCIAS.map((p) => ({ valor: p, etiqueta: p, detalle: ((k) => `${k} pueblo${k > 1 ? "s" : ""}`)(PUEBLOS.filter((x) => x.prov === p).length) }))]} />
             {R && <a href={mensajeWhatsApp()} target="_blank" rel="noopener"
               className="inline-flex items-center gap-2 rounded-full bg-brote px-5 py-2.5 font-semibold text-puna-900 hover:bg-[#9bd34f]"><Icono nombre="whatsapp" size={22} /> Enviar alerta por WhatsApp</a>}
-            {R && <button onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 font-semibold hover:bg-white/10"><Icono nombre="reporte" size={20} /> Descargar reporte</button>}
+            {R && <button onClick={descargar} disabled={pdf}
+              className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-2.5 font-semibold hover:bg-white/10"><Icono nombre="reporte" size={20} /> {pdf ? "Preparando PDF…" : "Descargar reporte PDF"}</button>}
           </div>
           <div className="mt-5"><Noche R={R} ejemplo={ejemplo} ruta="/municipalidad" oscuro /></div>
         </Portada>

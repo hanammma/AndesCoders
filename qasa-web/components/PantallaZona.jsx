@@ -65,7 +65,7 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
                 <div className="px-2 pb-1 pt-3"><Leyenda /></div>
               </section>
             </div>
-            <div className="lg:sticky lg:top-20 lg:self-start"><Asistente zona={zona} horas={R.horas} pueblo={p.n} modo={modo} /></div>
+            <div className="lg:sticky lg:top-20 lg:self-start"><Asistente zona={zona} horas={R.horas} pueblo={p.n} modo={modo} ejemplo={R.ejemplo} /></div>
           </div>
         )}
       </main>

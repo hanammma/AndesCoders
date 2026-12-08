@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NIVELES, f1, miles } from "../lib/motor";
 import Icono from "./Iconos";
+import { enlaceWhatsApp, textoZona } from "../lib/mensajes";
 import { CULTIVOS, ETAPAS, ANIMALES } from "../lib/consejos";
 import {
   leerNoche, resumenNoche, temporada, riesgoCultivo, accionesTarde, accionesMadrugada, DESPUES_HELADA,
@@ -10,7 +11,7 @@ import {
 
 // Asistente guiado: responde con los datos de la noche de la zona (curva hora por hora, humedad, viento,
 // mes) y una base de consejos agronómicos generales. Se puede tocar opciones o escribir una pregunta.
-export default function Asistente({ zona, horas, pueblo, modo = "cultivo" }) {
+export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemplo = false }) {
   const c = useMemo(() => leerNoche(zona, horas), [zona, horas]);
   const [msgs, setMsgs] = useState([]);
   const [opciones, setOpciones] = useState([]);
@@ -92,10 +93,10 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo" }) {
   }
 
   function whatsapp(titulo, n, acciones) {
-    const emo = ["🟢", "🟡", "🟠", "🔴"][n];
-    const limpio = (s) => s.replace(/\*\*/g, "").replace(/m\.\./g, "m.");
-    const txt = `${emo} Qasa · ${pueblo} · ${titulo}\n${NIVELES[n].nombre}: mínima de ${f1(c.tmin)} °C hacia las ${c.hora}\n` + acciones.map((s) => `• ${limpio(s)}`).join("\n");
-    return "https://wa.me/?text=" + encodeURIComponent(txt);
+    const url = typeof window !== "undefined" ? `${window.location.origin}${window.location.pathname}?pueblo=${encodeURIComponent(pueblo)}${ejemplo ? "&demo=1" : ""}` : "";
+    const madrugada = modo === "animal" ? [] : (accionesMadrugada(c, n).lista || []);
+    const despues = modo === "animal" || n === 0 ? [] : DESPUES_HELADA.lista.slice(0, 3);
+    return enlaceWhatsApp(textoZona({ pueblo, titulo: (modo === "animal" ? "tus " : "tu ") + titulo.toLowerCase(), nivel: n, tmin: c.tmin, hora: c.hora, R: { ejemplo, horas }, tarde: acciones, madrugada, despues, url }));
   }
 
   return (
