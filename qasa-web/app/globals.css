@@ -18,6 +18,9 @@
   --color-papa: #7a2e6e;
   --color-papa-600: #8f3a82;
   --color-tierra: #6b4a2b;
+  --color-brote: #8cc63f;
+  --color-hoja: #3f8f3a;
+  --color-salvia: #eef4ea;
   --color-n0: #4caf6a;
   --color-n1: #f2c230;
   --color-n2: #f08a24;
@@ -27,7 +30,7 @@
 }
 
 html { scroll-behavior: smooth; }
-body { background: #ffffff; color: #13201b; overflow-x: clip; }
+body { background: #f3f7f0; color: #13201b; overflow-x: clip; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.05; }
 @media (prefers-color-scheme: dark) {
   body { background: var(--color-puna-900); color: #e6efe9; }
@@ -43,3 +46,9 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
   body { background: #fff !important; color: #000 !important; }
   .leaflet-control-container { display: none; }
 }
+
+/* Tarjetas claras sobre el fondo salvia, como fichas de campo */
+.ficha { background: #fff; border-radius: 1.5rem; box-shadow: 0 1px 2px rgb(16 40 28 / .06), 0 8px 24px -12px rgb(16 40 28 / .18); }
+@media (prefers-color-scheme: dark) { .ficha { background: #12291f; box-shadow: none; border: 1px solid rgb(255 255 255 / .08); } }
+.vidrio { background: rgb(255 255 255 / .08); border: 1px solid rgb(255 255 255 / .12); backdrop-filter: blur(6px); }
+@media print { .ficha { box-shadow: none; border: 1px solid #ccc; } }

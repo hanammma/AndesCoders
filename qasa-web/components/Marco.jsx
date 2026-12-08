@@ -1,6 +1,7 @@
 "use client";
 import { NIVELES, PROVINCIAS, PUEBLOS, miles } from "../lib/motor";
 import Buscador from "./Buscador";
+import { Insignia } from "./Iconos";
 
 const SECCIONES = [
   { href: "/municipalidad", t: "Municipalidad" },
@@ -29,7 +30,17 @@ export function Barra({ actual, ejemplo }) {
 }
 
 // Aviso de qué noche se está mostrando, con el cambio hoy / ejemplo.
-export function Noche({ R, ejemplo, ruta }) {
+export function Noche({ R, ejemplo, ruta, oscuro }) {
+  if (oscuro)
+    return (
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px]">
+        <span className="inline-flex items-center gap-2"><Insignia nombre="luna" size={30} fondo="rgb(255 255 255 / .14)" />
+          <b>{R ? R.origen : "Calculando…"}</b>{R && <span className="opacity-70">· de 6 p.&nbsp;m. a 7 a.&nbsp;m.</span>}</span>
+        <a href={ejemplo ? ruta : `${ruta}?demo=1`} className="rounded-full bg-white/10 px-3 py-1 font-semibold text-brote hover:bg-white/20 print:hidden">
+          {ejemplo ? "Ver la noche de hoy →" : "Ver una noche fría real →"}
+        </a>
+      </div>
+    );
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-hielo-50 px-4 py-3 text-[15px] dark:bg-white/5 print:bg-transparent print:px-0">
       <span><b>{R ? R.origen : "Calculando…"}</b>{R && <span className="opacity-70"> · de 6 p.&nbsp;m. a 7 a.&nbsp;m.</span>}</span>
@@ -85,6 +96,52 @@ const OPC_PUEBLOS = PUEBLOS.map((p) => ({ valor: p.n, etiqueta: p.n, grupo: `Pro
 
 export function ElegirPueblo({ valor, onChange, id = "pueblo" }) {
   return <Buscador id={id} opciones={OPC_PUEBLOS} valor={valor} onChange={onChange} placeholder="Busca tu pueblo o provincia…" vacio="No encontramos ese pueblo. Prueba con tu provincia." />;
+}
+
+// Portada verde de cada pantalla: andenes y nevados de fondo, título y controles encima.
+export function Portada({ antetitulo, titulo, children, lado }) {
+  return (
+    <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-puna-900 via-puna to-[#2f6b3f] px-5 py-7 text-white shadow-xl shadow-puna/20 sm:px-8 sm:py-9 print:bg-none print:text-black print:shadow-none">
+      <Andenes />
+      <div className={`grid items-center gap-7 ${lado ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]" : ""}`}>
+        <div className="min-w-0">
+          {antetitulo && <p className="font-semibold text-brote">{antetitulo}</p>}
+          <h1 className="mt-1 text-[clamp(30px,4.2vw,48px)] font-extrabold">{titulo}</h1>
+          <div className="mt-5">{children}</div>
+        </div>
+        {lado}
+      </div>
+    </section>
+  );
+}
+
+function Andenes() {
+  // curvas de nivel de andenes a la derecha y una cordillera nevada al pie
+  return (
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 h-full w-full print:hidden" preserveAspectRatio="xMaxYMax slice" viewBox="0 0 1200 360">
+      <g fill="none" stroke="#ffffff" strokeOpacity=".07" strokeWidth="2">
+        {Array.from({ length: 9 }, (_, i) => (
+          <path key={i} d={`M${560 + i * 18},360 C${700 + i * 10},${300 - i * 26} ${900 - i * 6},${250 - i * 22} 1200,${210 - i * 24}`} />
+        ))}
+      </g>
+      <path d="M520 360 L700 230 L760 270 L860 170 L930 240 L1010 150 L1120 260 L1200 210 V360 Z" fill="#0c1d17" fillOpacity=".35" />
+      <path d="M860 170 L835 196 L852 192 L866 204 L880 188 Z M1010 150 L985 178 L1002 172 L1016 186 L1032 170 Z" fill="#ffffff" fillOpacity=".3" />
+    </svg>
+  );
+}
+
+// Dato con insignia redonda (temperatura, hora, humedad, viento…)
+export function Dato({ ico, etiqueta, valor, nota, oscuro, fondo }) {
+  return (
+    <div className={`flex items-center gap-3 rounded-2xl p-3.5 ${oscuro ? "vidrio" : "ficha"}`}>
+      <Insignia nombre={ico} size={42} fondo={fondo || (oscuro ? "#8cc63f" : "#e3f0d6")} />
+      <div className="min-w-0 leading-tight">
+        <div className={`text-[13px] ${oscuro ? "text-white/75" : "opacity-70"}`}>{etiqueta}</div>
+        <div className="font-display text-[22px] font-extrabold">{valor}</div>
+        {nota && <div className={`text-xs ${oscuro ? "text-white/65" : "opacity-60"}`}>{nota}</div>}
+      </div>
+    </div>
+  );
 }
 
 export function Pie() {

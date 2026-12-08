@@ -1,8 +1,9 @@
 "use client";
 import { useMemo } from "react";
-import { PUEBLOS, buscarPueblo, zonaPueblo, f1, miles, horaLima } from "../lib/motor";
+import { NIVELES, PUEBLOS, buscarPueblo, zonaPueblo, f1, miles, horaLima } from "../lib/motor";
+import { Insignia } from "./Iconos";
 import { usePronostico, usePueblo } from "./usePronostico";
-import { Barra, Noche, Cargando, Semaforo, Leyenda, ElegirPueblo, Pie } from "./Marco";
+import { Barra, Noche, Cargando, Semaforo, Leyenda, ElegirPueblo, Pie, Portada, Dato } from "./Marco";
 import MapaRiesgo from "./MapaRiesgo";
 import Asistente from "./Asistente";
 
@@ -17,35 +18,47 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
     const k = zonaPueblo(R, q, banda); return { n: q.n, lat: q.lat, lon: q.lon, nivel: k ? Math.max(k.nivel, 0) : -1 };
   }) : []), [R, banda]);
 
+  const lado = zona && (
+    <div className="vidrio rounded-3xl p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[15px] text-white/80">{modo === "animal" ? "Pastizales altos" : "Chacras"} cerca de <b className="text-white">{p.n}</b> · {miles(zona.dem)}&nbsp;m</span>
+        <span className="rounded-full bg-white px-1 py-0.5"><Semaforo nivel={nivel} /></span>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <Dato oscuro ico="termometro" etiqueta="Mínima" valor={`${f1(zona.tmin)} °C`} fondo={NIVELES[nivel].color} />
+        <Dato oscuro ico="reloj" etiqueta="Hora más fría" valor={horaLima(zona.hora)} />
+        <Dato oscuro ico="gota" etiqueta="Humedad" valor={`${Math.round(zona.rh)} %`} />
+        <Dato oscuro ico="viento" etiqueta="Viento" valor={`${f1(zona.viento)} m/s`} />
+      </div>
+    </div>
+  );
+
   return (
     <>
       <Barra actual={ruta} ejemplo={ejemplo} />
-      <main className="mx-auto max-w-[1240px] px-4 pt-8 sm:px-8">
-        <h1 className="text-[clamp(30px,4vw,44px)] font-extrabold">{titulo}</h1>
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <label htmlFor="pueblo" className="font-semibold">Mi pueblo:</label>
+      <main className="mx-auto max-w-[1240px] px-4 pt-6 sm:px-8">
+        <Portada antetitulo={modo === "animal" ? "Qasa para pastores" : "Qasa para agricultores"} titulo={titulo} lado={lado}>
+          <label htmlFor="pueblo" className="mb-2 block font-semibold text-white/85">Mi pueblo</label>
           <ElegirPueblo valor={nombre} onChange={elegir} />
-        </div>
-        <div className="mt-4"><Noche R={R} ejemplo={ejemplo} ruta={ruta} /></div>
+          <div className="mt-5"><Noche R={R} ejemplo={ejemplo} ruta={ruta} oscuro /></div>
+        </Portada>
         {fase !== "listo" && <div className="mt-5"><Cargando fase={fase} error={error} /></div>}
 
         {zona && (
-          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+          <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <div className="space-y-6">
-              <section aria-labelledby="t-zona" className="rounded-2xl border border-black/10 p-5 dark:border-white/15"
-                style={{ borderTop: `8px solid var(--color-n${nivel})` }}>
-                <h2 id="t-zona" className="text-xl font-bold">
-                  {modo === "animal" ? "Pastizales altos" : "Chacras"} cerca de {p.n} · {miles(zona.dem)}&nbsp;m
-                </h2>
-                <div className="mt-3"><Semaforo nivel={nivel} grande /></div>
-                <p className="mt-3 text-lg">Mínima de <b className="font-display text-3xl font-extrabold">{f1(zona.tmin)}&nbsp;°C</b> hacia las <b>{horaLima(zona.hora)}</b></p>
+              <section aria-labelledby="t-zona" className="ficha p-5">
+                <div className="flex items-center gap-3">
+                  <Insignia nombre="luna" size={40} fondo="#e3f0d6" />
+                  <h2 id="t-zona" className="text-xl font-bold">La noche hora por hora</h2>
+                </div>
                 <Curva k={zona} horas={R.horas} />
-                <p className="mt-2 text-sm opacity-75">Humedad {Math.round(zona.rh)}&nbsp;% · viento {zona.viento.toFixed(1)}&nbsp;m/s a la hora más fría.
-                  {nivel >= 1 && zona.rh < 60 && zona.viento < 2 && " Cielo seco y sin viento: la helada en el suelo puede ser más fuerte que esta cifra."}</p>
+                {nivel >= 1 && zona.rh < 60 && zona.viento < 2 &&
+                  <p className="mt-3 rounded-xl bg-hielo-50 px-3 py-2 text-sm text-[#13201b]">Cielo seco y sin viento: la helada en el suelo puede ser más fuerte que esta cifra.</p>}
               </section>
-              <section aria-label="Mapa">
+              <section aria-label="Mapa" className="ficha p-3">
                 <MapaRiesgo R={R} puntos={puntos} seleccionado={p.n} onElegir={elegir} alto="340px" />
-                <div className="mt-2"><Leyenda /></div>
+                <div className="px-2 pb-1 pt-3"><Leyenda /></div>
               </section>
             </div>
             <div className="lg:sticky lg:top-20 lg:self-start"><Asistente zona={zona} horas={R.horas} pueblo={p.n} modo={modo} /></div>

@@ -2,8 +2,8 @@
 import { useState } from "react";
 import { PUEBLOS } from "../../lib/motor";
 import { usePueblo } from "../../components/usePronostico";
-import { Barra, ElegirPueblo } from "../../components/Marco";
-import Icono from "../../components/Iconos";
+import { Barra, ElegirPueblo, Portada } from "../../components/Marco";
+import Icono, { Insignia } from "../../components/Iconos";
 
 const ROLES = [
   { id: "municipalidad", t: "Municipalidad o Defensa Civil", d: "Qué pueblos helarán y qué apoyo dar", ico: "municipalidad" },
@@ -31,35 +31,36 @@ export default function Empezar() {
   return (
     <>
       <Barra actual="/empezar" />
-      <main className="mx-auto max-w-[760px] px-4 py-10 sm:px-8">
-        <h1 className="text-[clamp(32px,5vw,48px)] font-extrabold">¿Para quién es la alerta?</h1>
-        <fieldset className="mt-6">
-          <legend className="sr-only">Elige tu rol</legend>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {ROLES.map((r) => (
-              <label key={r.id} className={`cursor-pointer rounded-2xl border-2 p-4 transition ${rol === r.id ? "border-puna bg-hielo-50 dark:bg-white/10" : "border-black/10 hover:border-puna/50 dark:border-white/15"}`}>
-                <input type="radio" name="rol" value={r.id} checked={rol === r.id} onChange={() => setRol(r.id)} className="sr-only" />
-                <div className="grid h-14 w-14 place-items-center rounded-2xl bg-white shadow-sm ring-1 ring-black/5"><Icono nombre={r.ico} size={38} /></div>
-                <div className="mt-2 font-bold">{r.t}</div>
-                <div className="text-[15px] opacity-75">{r.d}</div>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+      <main className="mx-auto max-w-[980px] px-4 py-8 sm:px-8">
+        <Portada antetitulo="Empecemos" titulo="¿Para quién es la alerta?">
+          <fieldset>
+            <legend className="sr-only">Elige tu rol</legend>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {ROLES.map((r) => (
+                <label key={r.id} className={`cursor-pointer rounded-3xl p-4 transition ${rol === r.id ? "bg-white text-[#13201b] shadow-lg ring-4 ring-brote" : "vidrio hover:bg-white/15"}`}>
+                  <input type="radio" name="rol" value={r.id} checked={rol === r.id} onChange={() => setRol(r.id)} className="sr-only" />
+                  <Insignia nombre={r.ico} size={56} fondo={rol === r.id ? "#e3f0d6" : "#8cc63f"} />
+                  <div className="mt-3 text-[17px] font-bold">{r.t}</div>
+                  <div className={`text-[15px] ${rol === r.id ? "opacity-75" : "text-white/75"}`}>{r.d}</div>
+                </label>
+              ))}
+            </div>
+          </fieldset>
 
-        <div className="mt-8">
-          <label htmlFor="pueblo" className="block text-xl font-bold">{rol === "municipalidad" ? "¿Qué zona tienes a cargo?" : "¿Dónde está tu chacra?"}</label>
-          <div className="mt-3 flex flex-wrap items-center gap-3">
-            <ElegirPueblo valor={nombre} onChange={elegir} />
-            <button onClick={miUbicacion} className="inline-flex items-center gap-2 rounded-full border border-current px-4 py-2.5 font-semibold hover:bg-black/5 dark:hover:bg-white/10"><Icono nombre="ubicacion" size={20} /> Usar mi ubicación</button>
+          <div className="mt-8">
+            <label htmlFor="pueblo" className="block text-xl font-bold">{rol === "municipalidad" ? "¿Qué zona tienes a cargo?" : rol === "pastor" ? "¿Dónde pastan tus animales?" : "¿Dónde está tu chacra?"}</label>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <ElegirPueblo valor={nombre} onChange={elegir} />
+              <button onClick={miUbicacion} className="inline-flex items-center gap-2 rounded-full border border-white/40 px-4 py-2.5 font-semibold hover:bg-white/10"><Icono nombre="ubicacion" size={20} /> Usar mi ubicación</button>
+            </div>
+            {ubic && <p className="mt-2 text-[15px] text-white/80" aria-live="polite">{ubic}</p>}
           </div>
-          {ubic && <p className="mt-2 text-[15px] opacity-80" aria-live="polite">{ubic}</p>}
-        </div>
 
-        <a href={`/${rol}?pueblo=${encodeURIComponent(nombre)}`}
-          className="mt-10 inline-block rounded-full bg-papa px-7 py-3.5 text-lg font-semibold text-white shadow-lg shadow-black/10 hover:bg-papa-600">
-          Ver el clima y los avisos
-        </a>
+          <a href={`/${rol}?pueblo=${encodeURIComponent(nombre)}`}
+            className="mt-8 inline-flex items-center gap-3 rounded-full bg-brote px-7 py-3.5 text-lg font-bold text-puna-900 shadow-lg shadow-black/20 hover:bg-[#9bd34f]">
+            Ver el clima y los avisos <span aria-hidden="true">›››</span>
+          </a>
+        </Portada>
       </main>
     </>
   );

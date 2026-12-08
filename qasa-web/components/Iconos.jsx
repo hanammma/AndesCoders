@@ -91,6 +91,58 @@ const DIBUJOS = {
       <path d="M8.8 10.4h6.4" stroke="#b33a3a" strokeWidth="1.6" />
     </>
   ),
+  termometro: (
+    <>
+      <path d="M10 14.5V5a2 2 0 0 1 4 0v9.5a4 4 0 1 1-4 0z" fill="#ffffff" {...T} />
+      <circle cx="12" cy="17.5" r="2.2" fill="#4f9fd8" /><path d="M12 15.5V9" stroke="#4f9fd8" strokeWidth="2.2" strokeLinecap="round" />
+    </>
+  ),
+  reloj: (
+    <>
+      <circle cx="12" cy="12" r="8" fill="#ffffff" {...T} />
+      <path d="M12 7.5V12l3 2" {...T} fill="none" />
+    </>
+  ),
+  gota: (
+    <path d="M12 3.5s6 6.4 6 10.5a6 6 0 0 1-12 0c0-4.1 6-10.5 6-10.5z" fill="#7cc4ec" {...T} />
+  ),
+  viento: (
+    <path d="M3.5 9h11a2.5 2.5 0 1 0-2.5-2.5M3.5 13h14a2.5 2.5 0 1 1-2.5 2.5M3.5 17h7" {...T} fill="none" />
+  ),
+  luna: (
+    <>
+      <path d="M15.5 4a8 8 0 1 0 4.5 12.5A7 7 0 0 1 15.5 4z" fill="#f2d27a" {...T} />
+      <path d="M6 5l.5 1.2L7.7 6.7 6.5 7.2 6 8.4l-.5-1.2-1.2-.5 1.2-.5z" fill="#ffffff" />
+    </>
+  ),
+  montana: (
+    <>
+      <path d="M2.5 19l6.5-11 3.5 5.5 2.5-3.5 6.5 9z" fill="#8cc63f" {...T} />
+      <path d="M7 10.5l2-2.5 1.6 2.6-1.4.9zM14 12l1-1.5 1.3 1.8" fill="#ffffff" stroke="#1d3a2b" strokeWidth="1.1" strokeLinejoin="round" />
+    </>
+  ),
+  escarcha: (
+    <path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M10 4.5l2 1.8 2-1.8M10 19.5l2-1.8 2 1.8" {...T} fill="none" stroke="#2a7fbf" />
+  ),
+  campana: (
+    <>
+      <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z" fill="#f2c230" {...T} />
+      <path d="M10 20a2 2 0 0 0 4 0" {...T} fill="none" />
+    </>
+  ),
+  whatsapp: (
+    <>
+      <path d="M12 3.5a8.5 8.5 0 0 0-7.3 12.8L3.5 20.5l4.3-1.1A8.5 8.5 0 1 0 12 3.5z" fill="#25d366" {...T} />
+      <path d="M9 8.5c.3-.6.8-.6 1-.2l.8 1.7c.1.3 0 .5-.2.7l-.5.5c.5 1.2 1.5 2.2 2.7 2.7l.5-.5c.2-.2.4-.3.7-.2l1.7.8c.4.2.4.7-.2 1-1 .6-2.3.5-3.6-.3a8 8 0 0 1-3-3c-.8-1.3-.9-2.6-.4-3.4z" fill="#ffffff" />
+    </>
+  ),
+  reporte: (
+    <>
+      <path d="M6 3.5h8.5L18.5 7.5V20.5H6z" fill="#ffffff" {...T} />
+      <path d="M14.5 3.5v4h4" {...T} fill="none" />
+      <path d="M9 16v-2.5M12 16v-5M15 16v-3.5" stroke="#3f8f3a" strokeWidth="1.8" strokeLinecap="round" />
+    </>
+  ),
   ubicacion: (
     <>
       <path d="M12 21s-6.5-6.3-6.5-11a6.5 6.5 0 0 1 13 0C18.5 14.7 12 21 12 21z" fill="#7a2e6e" {...T} />
@@ -98,6 +150,15 @@ const DIBUJOS = {
     </>
   ),
 };
+
+// Ícono dentro de un círculo de color, como las fichas de campo.
+export function Insignia({ nombre, size = 44, fondo = "#8cc63f", className = "" }) {
+  return (
+    <span className={`grid shrink-0 place-items-center rounded-full ${className}`} style={{ width: size, height: size, background: fondo }}>
+      <Icono nombre={nombre} size={Math.round(size * 0.58)} />
+    </span>
+  );
+}
 
 export default function Icono({ nombre, size = 22, className = "" }) {
   const d = DIBUJOS[nombre];
