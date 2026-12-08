@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { NIVELES, PROVINCIAS, PUEBLOS, miles } from "../lib/motor";
+import Link from "next/link";
+import { NIVELES, PROVINCIAS, PUEBLOS, miles, inicioCarga } from "../lib/motor";
 import Buscador from "./Buscador";
 import Icono, { Insignia } from "./Iconos";
 import { SelectorIdioma, useT } from "./Idioma";
@@ -25,30 +26,30 @@ export function Barra({ actual, ejemplo }) {
     <header className="sticky top-0 z-[1100] border-b border-white/10 bg-puna-900 text-white print:hidden">
       <nav className="contenedor py-2 md:flex md:items-center md:justify-between md:gap-6 md:py-3">
         <div className="flex items-center justify-between gap-3">
-          <a href="/" className="font-display text-2xl font-extrabold tracking-tight">Qasa</a>
+          <Link href="/" className="font-display text-2xl font-extrabold tracking-tight">Qasa</Link>
           <div className="flex items-center gap-2 md:hidden">
-            <a href="/panel" aria-current={actual === "/panel" ? "page" : undefined}
+            <Link href="/panel" aria-current={actual === "/panel" ? "page" : undefined}
               className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold ${actual === "/panel" ? "bg-white text-puna" : "border border-white/25 hover:bg-white/10"}`}>
               <Icono nombre="usuario" size={16} trazo={actual === "/panel" ? "#1d3a2b" : "#ffffff"} />{t("Panel", "Panel")}
-            </a>
+            </Link>
             <SelectorIdioma />
           </div>
         </div>
         <div className="mt-2 grid grid-cols-4 gap-1 md:hidden">
           {SECCIONES.map((s) => (
-            <a key={s.href} href={s.href + q} aria-current={actual === s.href ? "page" : undefined}
+            <Link key={s.href} href={s.href + q} aria-current={actual === s.href ? "page" : undefined}
               className={`flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center text-[12px] leading-tight ${actual === s.href ? "bg-white font-semibold text-puna" : "opacity-85 hover:bg-white/10"}`}>
               <Icono nombre={s.ico} size={22} trazo={actual === s.href ? "#1d3a2b" : "#ffffff"} />
               <span className="w-full truncate">{t(s.t, s.qu)}</span>
-            </a>
+            </Link>
           ))}
         </div>
         <div className="hidden items-center gap-1 text-[15px] md:flex">
           {[...SECCIONES, { href: "/panel", t: panel }].map((s) => (
-            <a key={s.href} href={s.href + (s.href === "/panel" ? "" : q)} aria-current={actual === s.href ? "page" : undefined}
+            <Link key={s.href} href={s.href + (s.href === "/panel" ? "" : q)} aria-current={actual === s.href ? "page" : undefined}
               className={`whitespace-nowrap rounded-full px-3 py-1.5 ${actual === s.href ? "bg-white font-semibold text-puna" : "opacity-85 hover:bg-white/10 hover:opacity-100"}`}>
               {t(s.t, s.qu)}
-            </a>
+            </Link>
           ))}
           <span className="ml-1"><SelectorIdioma /></span>
         </div>
@@ -97,10 +98,13 @@ const PASOS_CARGA = [
 
 export function Cargando({ fase, error, forma }) {
   const t = useT();
+  // el paso sigue el tiempo desde que empezó la carga: al volver a esta pantalla no regresa a cero
+  const pasoAhora = () => (inicioCarga ? Math.min(Math.floor((Date.now() - inicioCarga) / 1800), PASOS_CARGA.length - 1) : 0);
   const [paso, setPaso] = useState(0);
   useEffect(() => {
     if (fase === "error") return;
-    const id = setInterval(() => setPaso((p) => Math.min(p + 1, PASOS_CARGA.length - 1)), 1800);
+    setPaso(pasoAhora());
+    const id = setInterval(() => setPaso((p) => Math.min(Math.max(p + 1, pasoAhora()), PASOS_CARGA.length - 1)), 1800);
     return () => clearInterval(id);
   }, [fase]);
   if (fase === "error")

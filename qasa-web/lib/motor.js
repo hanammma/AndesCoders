@@ -181,10 +181,19 @@ function analizar(res) {
 }
 
 // ---------- pronóstico (con caché en memoria) ----------
+// Se guarda la promesa (no solo el resultado): si se cambia de pantalla a media carga, la nueva
+// pantalla espera la misma carga en vez de empezar de cero.
 let ultimo = {};
-export async function pronostico({ ejemplo = false } = {}) {
+export let inicioCarga = null;
+export function pronostico({ ejemplo = false } = {}) {
   const clave = ejemplo ? "ejemplo" : "hoy";
-  if (ultimo[clave]) return ultimo[clave];
+  if (!ultimo[clave]) {
+    if (!inicioCarga) inicioCarga = Date.now();
+    ultimo[clave] = calcular(ejemplo).catch((e) => { delete ultimo[clave]; inicioCarga = null; throw e; });
+  }
+  return ultimo[clave];
+}
+async function calcular(ejemplo) {
   await cargarMotor();
   let gfs, noche, origen;
   if (ejemplo) {
@@ -197,7 +206,6 @@ export async function pronostico({ ejemplo = false } = {}) {
   const t0 = performance.now();
   const R = analizar(await correrModelo(gfs, noche));
   R.origen = origen; R.ejemplo = ejemplo; R.segundos = (performance.now() - t0) / 1000;
-  ultimo[clave] = R;
   return R;
 }
 
