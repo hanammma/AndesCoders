@@ -35,3 +35,34 @@ export function guardarPronostico(p) { try { localStorage.setItem("qasa_ultimo_p
 export function ultimoPronostico(pueblo) {
   try { const p = JSON.parse(localStorage.getItem("qasa_ultimo_pronostico")); return p && p.pueblo === pueblo && Date.now() - p.t < 36 * 3600e3 && !p.ejemplo ? p : null; } catch { return null; }
 }
+
+// Todos los tipos que marcó un reporte (el principal y los demás).
+export const tiposDe = (r) => [r.tipo, ...(r.otros || [])].filter((x, i, a) => x && a.indexOf(x) === i);
+
+// Lo afectado, agrupado desde el texto libre (igual que la vista resumen_comunidad de Supabase).
+export const AFECTADOS = {
+  papa: { t: "Papa", qu: "Papa", ico: "papa" }, oca: { t: "Oca", qu: "Uqa", ico: "oca" }, olluco: { t: "Olluco", qu: "Ulluku", ico: "olluco" },
+  haba: { t: "Haba", qu: "Hawas", ico: "haba" }, quinua: { t: "Quinua", qu: "Kinwa", ico: "quinua" }, maiz: { t: "Maíz", qu: "Sara", ico: "maiz" },
+  alpaca: { t: "Alpacas y llamas", qu: "Paqukuna, llamakuna", ico: "alpaca" }, oveja: { t: "Ovejas", qu: "Uushakuna", ico: "oveja" },
+  vaca: { t: "Vacas", qu: "Waakakuna", ico: "vaca" }, cuy: { t: "Cuyes y gallinas", qu: "Quwikuna, wallpakuna", ico: "cuy" },
+  pasto: { t: "Pastos", qu: "Qachukuna", ico: "escarcha" }, otro: { t: "Otros", qu: "Hukkuna", ico: "reporte" },
+};
+const PATRONES = [["papa", /papa/i], ["oca", /\b(oca|oqa|uqa)/i], ["olluco", /ollu|ullu/i], ["haba", /haba|hawas/i], ["quinua", /quinu|kinw/i],
+  ["maiz", /ma[ií]z|\bsara/i], ["alpaca", /alpaca|llama|paqu/i], ["oveja", /oveja|uusha|carner/i], ["vaca", /vaca|toro|ganado|waaka/i],
+  ["cuy", /cuy|gallina|quwi|wallpa/i], ["pasto", /pasto|qachu|forraje|ichu/i]];
+export const afectadoDe = (txt) => (!txt || !txt.trim() ? null : (PATRONES.find(([, re]) => re.test(txt)) || ["otro"])[0]);
+
+// Convierte reportes sueltos en filas de resumen { distrito, tipo, principal, afectado, mes, n }.
+// "principal" marca una fila por reporte: sirve para contar reportes, cultivos y meses sin repetir.
+export function resumir(reportes) {
+  const m = new Map();
+  for (const r of reportes) for (const tipo of tiposDe(r)) {
+    const f = { distrito: r.distrito, tipo, principal: tipo === r.tipo, afectado: afectadoDe(r.cultivo), mes: (r.fecha_evento || r.creado || "").slice(0, 7) + "-01" };
+    const k = `${f.distrito}|${f.tipo}|${f.afectado}|${f.mes}`;
+    m.set(k, { ...f, n: (m.get(k)?.n || 0) + 1 });
+  }
+  return [...m.values()];
+}
+
+// "Helada + Granizo" en el idioma elegido (t = traductor de useT).
+export const nombresTipos = (r, t) => tiposDe(r).map((id) => { const x = tipoDe(id); return t(x.t, x.qu); }).join(" + ");

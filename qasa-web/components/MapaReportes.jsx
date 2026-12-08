@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { useT } from "./Idioma";
-import { tipoDe, SEVERIDAD } from "../lib/comunidad";
+import { nombresTipos, SEVERIDAD } from "../lib/comunidad";
 import "leaflet/dist/leaflet.css";
 
 const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -24,7 +24,7 @@ export default function MapaReportes({ reportes, centro, alto = "360px", onElegi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Se redibuja solo si cambian los reportes o el idioma: así la ventanita de Google Maps no se cierra sola.
-  const firma = t("es", "qu") + reportes.map((r) => `${r.id}:${r.estado}:${r.lat}:${r.lon}:${r.pide_apoyo}:${r.severidad}`).join("|");
+  const firma = t("es", "qu") + reportes.map((r) => `${r.id}:${r.estado}:${r.lat}:${r.lon}:${r.pide_apoyo}:${r.severidad}:${(r.otros || []).join()}`).join("|");
   useEffect(() => { dibujar(); }, [firma]); // eslint-disable-line react-hooks/exhaustive-deps
   function dibujar() {
     const L = window.L, m = mapa.current; if (!L || !m) return;
@@ -33,7 +33,7 @@ export default function MapaReportes({ reportes, centro, alto = "360px", onElegi
     const con = reportes.filter((r) => r.lat != null && r.lon != null);
     con.forEach((r) => {
       const c = L.circleMarker([r.lat, r.lon], { radius: 9, color: r.pide_apoyo ? "#d62839" : "#ffffff", weight: r.pide_apoyo ? 4 : 2, fillColor: SEVERIDAD[(r.severidad || 1) - 1].color, fillOpacity: 1 });
-      const tp = tipoDe(r.tipo), nombre = t(tp.t, tp.qu) + (r.comunidad ? " · " + r.comunidad : "");
+      const nombre = nombresTipos(r, t) + (r.comunidad ? " · " + r.comunidad : "");
       const pos = `${r.lat},${r.lon}`;
       c.bindTooltip(esc(nombre), { direction: "top", offset: [0, -8] });
       c.bindPopup(`<div style="font:15px/1.35 inherit;min-width:190px">

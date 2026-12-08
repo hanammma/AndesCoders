@@ -5,6 +5,7 @@
 // Los reportes hechos sin señal quedan en cola y se envían solos cuando vuelve la conexión.
 "use client";
 import { createClient } from "@supabase/supabase-js";
+import { resumir, TIPOS } from "./comunidad";
 
 const URL = process.env.NEXT_PUBLIC_SUPABASE_URL, CLAVE = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 let sb = null;
@@ -86,7 +87,17 @@ async function subir(rep, foto) {
     const up = await c.storage.from("evidencias").upload(ruta, foto, { contentType: "image/jpeg" });
     if (up.error) fallo(up.error);
   }
-  const { data, error } = await c.from("reportes").insert({ ...rep, foto: ruta }).select().single();
+  const fila = { ...rep, foto: ruta };
+  if (!fila.otros?.length) delete fila.otros;
+  let { data, error } = await c.from("reportes").insert(fila).select().single();
+  // Si la base aún no tiene la columna "otros" (falta correr supabase/varios-tipos.sql), se envía igual:
+  // los tipos extra van al final de la descripción.
+  if (error && fila.otros && /otros/.test(error.message || "")) {
+    const extra = fila.otros.map((id) => TIPOS.find((x) => x.id === id)?.t || id).join(", ");
+    const { otros, ...resto } = fila;
+    resto.descripcion = [resto.descripcion, `(También: ${extra})`].filter(Boolean).join(" ");
+    ({ data, error } = await c.from("reportes").insert(resto).select().single());
+  }
   if (error) fallo(error);
   return data;
 }
@@ -121,6 +132,18 @@ export async function alertasComunidad(distrito) {
   let q = c.from("reportes_publicos").select("*").order("creado", { ascending: false }).limit(100);
   if (distrito) q = q.eq("distrito", distrito);
   const { data, error } = await q; if (error) fallo(error); return data;
+}
+
+// Resumen de la comunidad por distrito, tipo, lo afectado y mes (sin datos personales).
+// Usa la vista resumen_comunidad (todo el historial); si aún no existe, resume los últimos 15 días públicos.
+export async function resumenComunidad() {
+  const c = nube();
+  if (!c) return { filas: resumir(leer(L.reportes, [])), completo: true };
+  const v = await c.from("resumen_comunidad").select("*").limit(5000);
+  if (!v.error) return { filas: v.data, completo: true };
+  const r = await c.from("reportes_publicos").select("*").limit(1000);
+  if (r.error) fallo(r.error);
+  return { filas: resumir(r.data), completo: false };
 }
 
 export async function confirmarReporte(id) {

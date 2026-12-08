@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Barra, Portada, Pie, ElegirPueblo } from "../../components/Marco";
 import Icono, { Insignia } from "../../components/Iconos";
 import Contactos from "../../components/Contactos";
-import { TIPOS, SEVERIDAD, ESTADOS, tipoDe, fechaCorta, ultimoPronostico } from "../../lib/comunidad";
+import { TIPOS, SEVERIDAD, ESTADOS, tipoDe, tiposDe, nombresTipos, fechaCorta, ultimoPronostico } from "../../lib/comunidad";
 import * as D from "../../lib/datos";
 import { useT, Escuchar } from "../../components/Idioma";
 
@@ -123,15 +123,24 @@ function Registro({ yo, onListo, onCancelar }) {
 
 // ── Nuevo reporte ──
 function Formulario({ yo, onEnviado }) {
-  const vacio = { tipo: "helada", severidad: 2, cultivo: "", descripcion: "", pide_apoyo: false, personas: "" };
+  const vacio = { tipos: ["helada"], severidad: 2, cultivo: "", descripcion: "", pide_apoyo: false, personas: "" };
   const [f, setF] = useState(vacio);
   const [foto, setFoto] = useState(null), [vista, setVista] = useState(null);
   const [lugar, setLugar] = useState(null), [buscando, setBuscando] = useState(false), [errLugar, setErrLugar] = useState(null);
   const [enviando, setEnviando] = useState(false), [error, setError] = useState(null);
   const archivo = useRef(null);
   const t = useT(), tr = t;
-  const tipo = tipoDe(f.tipo);
-  const queAfecta = f.tipo === "animales" ? t("¿Qué animales?", "¿Ima uywakunataq?") : ["helada", "dano_cultivo", "granizo", "nevada"].includes(f.tipo) ? t("¿Qué cultivo o pasto?", "¿Ima chakrataq o qachutaq?") : null;
+  const tiene = (id) => f.tipos.includes(id);
+  const soloSenalApoyo = f.tipos.every((x) => x === "senal" || x === "apoyo");
+  const conAnimales = tiene("animales"), conChacra = f.tipos.some((x) => ["helada", "dano_cultivo", "granizo", "nevada"].includes(x));
+  const queAfecta = conAnimales && conChacra ? t("¿Qué cultivos, pastos o animales?", "¿Ima chakrakuna, qachukuna o uywakunataq?")
+    : conAnimales ? t("¿Qué animales?", "¿Ima uywakunataq?") : conChacra ? t("¿Qué cultivo o pasto?", "¿Ima chakrataq o qachutaq?") : null;
+  // Marca o desmarca una opción; siempre queda al menos una.
+  function alternar(id) {
+    const tipos = tiene(id) ? f.tipos.filter((x) => x !== id) : [...f.tipos, id];
+    if (!tipos.length) return;
+    setF({ ...f, tipos, pide_apoyo: id === "apoyo" ? !tiene(id) || f.pide_apoyo : f.pide_apoyo });
+  }
 
   async function elegirFoto(e) {
     const a = e.target.files?.[0]; if (!a) return;
@@ -147,14 +156,14 @@ function Formulario({ yo, onEnviado }) {
   }
   async function enviar(e) {
     e.preventDefault(); setError(null);
-    if (f.tipo === "apoyo" && !f.descripcion.trim()) return setError("Cuéntanos qué apoyo necesitas.");
+    if (tiene("apoyo") && !f.descripcion.trim()) return setError(t("Cuéntanos qué apoyo necesitas.", "¿Ima yanapakuytataq munanki? Willamay."));
     setEnviando(true);
     const pr = ultimoPronostico(yo.distrito);
     const rep = {
-      distrito: yo.distrito, comunidad: yo.comunidad || null, tipo: f.tipo, severidad: f.severidad,
+      distrito: yo.distrito, comunidad: yo.comunidad || null, tipo: f.tipos[0], otros: f.tipos.slice(1), severidad: f.severidad,
       cultivo: f.cultivo.trim() || null, descripcion: f.descripcion.trim() || null,
       lat: lugar?.lat ?? null, lon: lugar?.lon ?? null,
-      pide_apoyo: f.pide_apoyo || f.tipo === "apoyo", personas: f.personas ? +f.personas : null,
+      pide_apoyo: f.pide_apoyo || tiene("apoyo"), personas: f.personas ? +f.personas : null,
       tmin_qasa: pr ? +pr.tmin.toFixed(1) : null, nivel_qasa: pr ? pr.nivel : null,
     };
     try { const r = await D.enviarReporte(rep, foto); setF(vacio); setFoto(null); setVista(null); setLugar(null); onEnviado(r); }
@@ -167,18 +176,21 @@ function Formulario({ yo, onEnviado }) {
       <h2 id="t-nuevo" className="mt-1 text-2xl font-extrabold">{t(<>¿Qué <em>viste?</em></>, <>¿Imatataq <em>rikarqanki?</em></>)}</h2>
 
       <fieldset className="mt-5">
-        <legend className="etiqueta">{t("Elige uno", "Hukta akray")}</legend>
+        <legend className="etiqueta">{t("Marca todo lo que viste (puedes elegir varios)", "Llapan rikarqanqaykita akray (achkata akrayta puedenki)")}</legend>
         <div className="grid gap-2.5 sm:grid-cols-2">
           {TIPOS.map((x) => (
-            <button type="button" key={x.id} aria-pressed={f.tipo === x.id} onClick={() => setF({ ...f, tipo: x.id, pide_apoyo: x.id === "apoyo" ? true : f.pide_apoyo })} className="opcion">
+            <button type="button" key={x.id} aria-pressed={tiene(x.id)} onClick={() => alternar(x.id)} className="opcion relative">
               <Icono nombre={x.ico} size={34} />
-              <span className="leading-tight"><b className="block">{tr(x.t, x.qu)}</b><span className="text-sm opacity-70">{tr(x.d, x.dqu)}</span></span>
+              <span className="min-w-0 flex-1 leading-tight"><b className="block">{tr(x.t, x.qu)}</b><span className="text-sm opacity-70">{tr(x.d, x.dqu)}</span></span>
+              <span aria-hidden="true" className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border-2 ${tiene(x.id) ? "border-hoja bg-hoja text-white dark:border-brote dark:bg-brote dark:text-puna-900" : "border-current opacity-40"}`}>
+                {tiene(x.id) && <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+              </span>
             </button>
           ))}
         </div>
       </fieldset>
 
-      {f.tipo !== "senal" && f.tipo !== "apoyo" && (
+      {!soloSenalApoyo && (
         <fieldset className="mt-5">
           <legend className="etiqueta">{t("¿Cuánto afectó?", "¿Ayka waqllirqan?")}</legend>
           <div className="grid grid-cols-3 gap-2.5">
@@ -195,12 +207,12 @@ function Formulario({ yo, onEnviado }) {
       {queAfecta && (
         <div className="mt-5"><label htmlFor="n-cult" className="etiqueta">{queAfecta}</label>
           <input id="n-cult" className="campo" value={f.cultivo} onChange={(e) => setF({ ...f, cultivo: e.target.value })}
-            placeholder={f.tipo === "animales" ? "Ej. 12 crías de alpaca" : "Ej. papa en floración"} /></div>
+            placeholder={conAnimales && !conChacra ? t("Ej. 12 crías de alpaca", "Ej. 12 paqu uñakuna") : conAnimales ? t("Ej. papa en flor y 5 crías de alpaca", "Ej. tikayaq papa, 5 paqu uñakuna") : t("Ej. papa en floración", "Ej. tikayaq papa")} /></div>
       )}
 
-      <div className="mt-5"><label htmlFor="n-desc" className="etiqueta">{f.tipo === "senal" ? t("¿Qué señal viste?", "¿Ima señaltataq rikarqanki?") : f.tipo === "apoyo" ? t("¿Qué apoyo necesitas?", "¿Ima yanapakuytataq munanki?") : t("Cuéntanos más", "Masta willamay")} {f.tipo !== "apoyo" && <span className="font-normal opacity-60">{t("(opcional)", "(munaptikilla)")}</span>}</label>
+      <div className="mt-5"><label htmlFor="n-desc" className="etiqueta">{tiene("apoyo") ? t("¿Qué apoyo necesitas? Cuéntanos también lo que viste", "¿Ima yanapakuytataq munanki? Rikarqanqaykitapis willamay") : f.tipos.length === 1 && tiene("senal") ? t("¿Qué señal viste?", "¿Ima señaltataq rikarqanki?") : t("Cuéntanos lo que pasó", "Ima pasarqanta willamay")} {!tiene("apoyo") && <span className="font-normal opacity-60">{t("(opcional)", "(munaptikilla)")}</span>}</label>
         <textarea id="n-desc" rows={3} className="campo" value={f.descripcion} onChange={(e) => setF({ ...f, descripcion: e.target.value })}
-          placeholder={f.tipo === "senal" ? "Ej. cielo muy limpio al atardecer y el zorro aullando: mañana helada" : f.tipo === "apoyo" ? "Ej. frazadas para 3 familias, forraje para las alpacas" : "Ej. amaneció con escarcha, las hojas de la papa están negras"} /></div>
+          placeholder={tiene("apoyo") ? t("Ej. frazadas para 3 familias, forraje para las alpacas", "Ej. 3 familiapaq frazadakuna, paqukunapaq qiwa") : f.tipos.length === 1 && tiene("senal") ? t("Ej. cielo muy limpio al atardecer y el zorro aullando: mañana helada", "Ej. chisyaqpa syelu llumpay limpio, atuq waqaykan: paqarin qasa") : t("Ej. amaneció con escarcha y granizo, las hojas de la papa están negras", "Ej. qasawan, chikchiwan waraarqan, papapa rapinkuna yanaña")} /></div>
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2">
         <div>
@@ -245,7 +257,7 @@ function Formulario({ yo, onEnviado }) {
 
       {error && <p role="alert" className="mt-4 rounded-2xl bg-[#fdecee] px-4 py-2.5 text-[#5c1019]">{error}</p>}
       <button className="boton mt-6 w-full text-[17px] sm:w-auto" disabled={enviando}>
-        <Icono nombre="reporte" size={20} trazo="#ffffff" /> {enviando ? t("Enviando…", "Kachakaa…") : t(`Enviar reporte de ${tipo.t.toLowerCase()}`, "Willakuyta kachay")}
+        <Icono nombre="reporte" size={20} trazo="#ffffff" /> {enviando ? t("Enviando…", "Kachakaa…") : t("Enviar reporte", "Willakuyta kachay")}
       </button>
     </form>
   );
@@ -271,7 +283,7 @@ function AlertaZona({ reportes, distrito, mios, onConfirmar }) {
             <li key={r.id} className="flex gap-3 rounded-2xl border border-black/10 p-3">
               <Icono nombre={tp.ico} size={30} className="mt-0.5 shrink-0" />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 font-semibold">{t(tp.t, tp.qu)}{r.tipo !== "senal" && r.tipo !== "apoyo" && <span className="flex items-center gap-1 text-sm font-normal opacity-80"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{t(s.t, s.qu).toLowerCase()}</span>}</div>
+                <div className="flex flex-wrap items-center gap-x-2 font-semibold">{nombresTipos(r, t)}{tiposDe(r).some((x) => x !== "senal" && x !== "apoyo") && <span className="flex items-center gap-1 text-sm font-normal opacity-80"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{t(s.t, s.qu).toLowerCase()}</span>}</div>
                 <div className="text-sm opacity-70">{[r.comunidad, fechaCorta(r.creado)].filter(Boolean).join(" · ")}</div>
                 {r.descripcion && <p className="mt-1 text-[15px]">{r.descripcion}</p>}
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
@@ -302,7 +314,7 @@ function MisReportes({ reportes }) {
           return (
             <li key={r.id} className="py-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="flex min-w-0 items-center gap-2 font-semibold"><Icono nombre={tipoDe(r.tipo).ico} size={24} /> <span className="truncate">{t(tipoDe(r.tipo).t, tipoDe(r.tipo).qu)}</span></span>
+                <span className="flex min-w-0 items-center gap-2 font-semibold"><Icono nombre={tipoDe(r.tipo).ico} size={24} /> <span className="truncate">{nombresTipos(r, t)}</span></span>
                 <span className="shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold" style={{ color: e.color, background: e.fondo }}>{t(e.t, e.qu)}</span>
               </div>
               <div className="mt-0.5 text-sm opacity-70">{fechaCorta(r.creado)}{r.pide_apoyo ? t(" · pediste apoyo", " · yanapakuyta mañakurqanki") : ""}</div>

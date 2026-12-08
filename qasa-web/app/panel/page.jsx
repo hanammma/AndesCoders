@@ -3,11 +3,12 @@ import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Barra, Portada, Pie, ElegirPueblo, Dato } from "../../components/Marco";
 import Icono, { Insignia } from "../../components/Iconos";
-import { TIPOS, SEVERIDAD, ESTADOS, TIPOS_CONTACTO, CONTACTO_QU, tipoDe, fechaCorta } from "../../lib/comunidad";
+import { TIPOS, SEVERIDAD, ESTADOS, TIPOS_CONTACTO, CONTACTO_QU, tipoDe, tiposDe, nombresTipos, fechaCorta } from "../../lib/comunidad";
 import { useT } from "../../components/Idioma";
 import { NIVEL_QU } from "../../components/Marco";
 import { NIVELES, buscarPueblo } from "../../lib/motor";
 import * as D from "../../lib/datos";
+import ResumenComunidad from "../../components/ResumenComunidad";
 
 const MapaReportes = dynamic(() => import("../../components/MapaReportes"), { ssr: false });
 
@@ -97,7 +98,7 @@ function Tablero({ yo, onSalir }) {
     apoyo: r.filter((x) => x.pide_apoyo && x.estado !== "atendido").length,
     familias: r.filter((x) => x.pide_apoyo && x.estado !== "atendido").reduce((a, x) => a + (x.personas || 0), 0),
   };
-  const PEST = [["reportes", t("Reportes", "Willakuykuna")], ["contactos", t("Contactos de emergencia", "Emergencia teléfonokuna")], ["validar", t("Validar el pronóstico", "Pronósticuta chaninchay")]];
+  const PEST = [["reportes", t("Reportes", "Willakuykuna")], ["patrones", t("Lo que dice la comunidad", "Ayllu nikunqan")], ["contactos", t("Contactos de emergencia", "Emergencia teléfonokuna")], ["validar", t("Validar el pronóstico", "Pronósticuta chaninchay")]];
   return (
     <>
       <Portada antetitulo={`${t("Panel municipal", "Municipalpa panelnin")} · ${yo.distrito}`} titulo={<>{t("Hola", "Allillanchu")}, <em>{(yo.nombre || "").split(" ")[0]}</em></>}
@@ -124,6 +125,7 @@ function Tablero({ yo, onSalir }) {
       <div className="mt-6">
         {rep === null && <div className="ficha p-6"><div className="hueso" style={{ height: 18, width: "50%" }} /></div>}
         {rep && pest === "reportes" && <Reportes lista={rep} distrito={yo.distrito} onCambio={cargar} />}
+        {pest === "patrones" && <ResumenComunidad distrito={yo.distrito} />}
         {pest === "contactos" && <EditarContactos distrito={yo.distrito} />}
         {rep && pest === "validar" && <Validar lista={rep} distrito={yo.distrito} />}
       </div>
@@ -135,7 +137,7 @@ function Reportes({ lista, distrito, onCambio }) {
   const [filtro, setFiltro] = useState({ estado: "pendientes", tipo: "", apoyo: false });
   const [abierto, setAbierto] = useState(null);
   const vis = lista.filter((r) => (filtro.estado === "pendientes" ? r.estado !== "atendido" : !filtro.estado || r.estado === filtro.estado)
-    && (!filtro.tipo || r.tipo === filtro.tipo) && (!filtro.apoyo || r.pide_apoyo))
+    && (!filtro.tipo || tiposDe(r).includes(filtro.tipo)) && (!filtro.apoyo || r.pide_apoyo))
     .sort((a, b) => (b.pide_apoyo - a.pide_apoyo) || (b.severidad - a.severidad) || (new Date(b.creado) - new Date(a.creado)));
   const p = buscarPueblo(distrito);
   const t = useT();
@@ -189,8 +191,8 @@ function Caso({ r, abierto, onAbrir, onCambio }) {
         <Icono nombre={t.ico} size={34} className="mt-0.5 shrink-0" />
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <b>{tr(t.t, t.qu)}</b>
-            {r.tipo !== "senal" && r.tipo !== "apoyo" && <span className="flex items-center gap-1 text-sm"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{tr(s.t, s.qu)}</span>}
+            <b>{nombresTipos(r, tr)}</b>
+            {tiposDe(r).some((x) => x !== "senal" && x !== "apoyo") && <span className="flex items-center gap-1 text-sm"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{tr(s.t, s.qu)}</span>}
             {r.pide_apoyo && <span className="rounded-full bg-[#d62839] px-2 py-0.5 text-[13px] font-semibold text-white">{tr("Pide apoyo", "Yanapakuyta mañakun")}{r.personas ? ` · ${r.personas} fam.` : ""}</span>}
           </span>
           <span className="block text-sm opacity-70">{[r.nombre, r.comunidad, fechaCorta(r.creado)].filter(Boolean).join(" · ")}</span>
@@ -283,12 +285,13 @@ function EditarContactos({ distrito }) {
 // ── Validación: lo que vio la gente frente a lo que pronosticó Qasa ──
 function Validar({ lista, distrito }) {
   const frio = ["helada", "dano_cultivo", "animales", "nevada"];
-  const con = lista.filter((r) => r.tmin_qasa != null && frio.includes(r.tipo));
+  const esFrio = (r) => tiposDe(r).some((x) => frio.includes(x));
+  const con = lista.filter((r) => r.tmin_qasa != null && esFrio(r));
   const ok = con.filter((r) => r.nivel_qasa >= 1).length;
   const tasa = con.length ? Math.round((100 * ok) / con.length) : null;
   const t = useT();
   const filas = useMemo(() => lista.map((r) => ({
-    fecha: r.fecha_evento || r.creado?.slice(0, 10), distrito: r.distrito, comunidad: r.comunidad || "", tipo: r.tipo, severidad: r.severidad,
+    fecha: r.fecha_evento || r.creado?.slice(0, 10), distrito: r.distrito, comunidad: r.comunidad || "", tipo: tiposDe(r).join(" + "), severidad: r.severidad,
     lat: r.lat ?? "", lon: r.lon ?? "", tmin_qasa: r.tmin_qasa ?? "", nivel_qasa: r.nivel_qasa ?? "", confirmaciones: r.confirmaciones || 0, estado: r.estado,
   })), [lista]);
   function csv() {
@@ -309,7 +312,7 @@ function Validar({ lista, distrito }) {
           "Sapa qasa o waqlliy willakuymi Qasa tsay markapaq ninqanta waqaychan. Qasa mana willanqanchaw runakuna qasata willakuptin, equipo kay datakunata (mana sutikunawan, mana celularkunawan) modelota allichanapaq usan.")}
       </p>
       <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Dato ico="reporte" etiqueta={t("Reportes de frío", "Chiri willakuykuna")} valor={lista.filter((r) => frio.includes(r.tipo)).length} />
+        <Dato ico="reporte" etiqueta={t("Reportes de frío", "Chiri willakuykuna")} valor={lista.filter(esFrio).length} />
         <Dato ico="termometro" etiqueta={t("Con pronóstico", "Pronósticuyuq")} valor={con.length} />
         <Dato ico="campana" etiqueta={t("Qasa avisó", "Qasa willarqan")} valor={tasa == null ? "—" : `${tasa} %`} nota={con.length ? `${ok} / ${con.length}` : t("sin datos aún", "manaraq datayuq")} />
         <Dato ico="escarcha" etiqueta={t("No avisó", "Mana willarqantsu")} valor={con.length - ok} nota={t("casos para revisar", "rikanapaq")} />
@@ -322,7 +325,7 @@ function Validar({ lista, distrito }) {
               {con.map((r) => (
                 <tr key={r.id} className="border-b border-black/5">
                   <td className="py-2 pr-3">{fechaCorta(r.creado)}</td><td className="pr-3">{r.comunidad || "—"}</td>
-                  <td className="pr-3">{t(tipoDe(r.tipo).t, tipoDe(r.tipo).qu)} · {t(SEVERIDAD[(r.severidad || 1) - 1].t, SEVERIDAD[(r.severidad || 1) - 1].qu).toLowerCase()}</td>
+                  <td className="pr-3">{nombresTipos(r, t)} · {t(SEVERIDAD[(r.severidad || 1) - 1].t, SEVERIDAD[(r.severidad || 1) - 1].qu).toLowerCase()}</td>
                   <td className="pr-3">{r.tmin_qasa} °C · {t("nivel", "nivel")} {r.nivel_qasa}</td>
                   <td>{r.nivel_qasa >= 1 ? <span className="font-semibold text-hoja">{t("Avisó", "Willarqan")}</span> : <span className="font-semibold text-[#b26b00]">{t("No avisó", "Mana willarqantsu")}</span>}</td>
                 </tr>

@@ -10,6 +10,7 @@ import MapaRiesgo from "../../components/MapaRiesgo";
 import Buscador from "../../components/Buscador";
 import { textoMunicipal, SITIO } from "../../lib/mensajes";
 import Compartir from "../../components/Compartir";
+import ResumenComunidad from "../../components/ResumenComunidad";
 
 const APOYO_QU = [
   "Imayaqpis rikaykalla. Mana imatapis rurana.",
@@ -121,6 +122,7 @@ export default function Municipalidad() {
                 </div>
               </section>
             </div>
+            <div className="mt-10 print:hidden"><ResumenComunidad provincia={prov} /></div>
             <p className="mt-6 text-sm opacity-70">{t(`Pronóstico calculado en tu equipo en ${R.segundos.toFixed(1)}\u00a0s con el modelo de IA de Andes Coders (GFS 27 km → 3 km).`, `Pronósticuqa equipoykichaw ${R.segundos.toFixed(1)}\u00a0s-chaw yupakurqan, Andes Coderspa IA modelonwan (GFS 27 km → 3 km).`)}</p>
           </>
         )}
