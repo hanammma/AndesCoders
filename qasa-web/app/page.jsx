@@ -207,10 +207,14 @@ export default function Inicio() {
           <div className="ficha p-8">
             <p className="antetitulo">{t("Quiénes somos", "Pikunam kaayaa")}</p>
             <h2 className="titulo-seccion">Andes <em>Coders</em></h2>
-            <p className="mt-3 opacity-80">{t("Estudiantes de la PUCP en la Hackathon IA PUCP 2026 (DSC PUCP × IA-PUCP).", "PUCP yachakuqkuna, Hackathon IA PUCP 2026-chaw (DSC PUCP × IA-PUCP).")}</p>
-            <ul className="mt-6 grid grid-cols-2 gap-3 font-semibold">
-              {["Lucia Gil", "Johana Mamani", "Ashley Lobaton", "Xiome Carbajal"].map((n) => (
-                <li key={n} className="rounded-full bg-salvia px-4 py-2 dark:bg-white/10">{n}</li>
+            <p className="mt-3 opacity-80">{t("Estudiantes de la PUCP en la Hackathon IA PUCP 2026. Un equipo versátil que une la ingeniería industrial y las telecomunicaciones para innovar frente a las heladas.", "PUCP yachakuqkuna, Hackathon IA PUCP 2026-chaw. Industrial ingenieríata, telecomunicacionkunatapis tantaq equipo, qasa contra musuq yuyaykunata ruranapaq.")}</p>
+            <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {[["Lucia Gil", "Ingeniería de las Telecomunicaciones", "Telecomunicacionkuna ingeniería"], ["Johana Mamani", "Ingeniería Industrial", "Industrial ingeniería"],
+                ["Ashley Lobaton", "Ingeniería Industrial", "Industrial ingeniería"], ["Xiome Carbajal", "Ingeniería Industrial", "Industrial ingeniería"]].map(([n, c, cq]) => (
+                <li key={n} className="rounded-2xl bg-salvia px-4 py-3 leading-tight dark:bg-white/10">
+                  <div className="font-semibold">{n}</div>
+                  <div className="mt-1 text-sm opacity-75">{t(c, cq)}</div>
+                </li>
               ))}
             </ul>
           </div>

@@ -37,14 +37,14 @@ export default function Reportar() {
       <main className="contenedor pt-6">
         <Portada antetitulo={t("Reportes de la comunidad", "Llaqtapa willakuyninkuna")} titulo={t(<>Cuéntanos qué pasó <em>en tu chacra</em></>, <>Willamay, <em>¿imataq pasarqan chakraykichaw?</em></>)}
           lado={registrado && (
-            <div className="vidrio flex items-center gap-4 rounded-3xl p-4 sm:p-5">
-              <Insignia nombre="usuario" size={52} oscuro />
-              <div className="min-w-0 flex-1 leading-tight">
+            <div className="vidrio flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl p-4 sm:p-5">
+              <Insignia nombre="usuario" size={52} oscuro className="shrink-0" />
+              <div className="min-w-0 flex-1 basis-[12rem] leading-tight">
                 <div className="text-sm text-white/70">{t("Reportas como", "Willakuqmi kanki")}</div>
-                <div className="truncate font-display text-xl font-extrabold">{yo.nombre}</div>
-                <div className="truncate text-[15px] text-white/80">{[yo.comunidad, yo.distrito].filter(Boolean).join(" · ")}</div>
+                <div className="break-words font-display text-lg font-extrabold sm:text-xl">{yo.nombre}</div>
+                <div className="break-words text-[15px] text-white/80">{[yo.comunidad, yo.distrito].filter(Boolean).join(" · ")}</div>
               </div>
-              <button onClick={() => setEditar(true)} className="shrink-0 rounded-full border border-white/40 px-3 py-1.5 text-sm font-semibold hover:bg-white/10">{t("Cambiar", "Trukay")}</button>
+              <button onClick={() => setEditar(true)} className="ml-auto shrink-0 rounded-full border border-white/40 px-3 py-1.5 text-sm font-semibold hover:bg-white/10">{t("Cambiar", "Trukay")}</button>
             </div>
           )}>
           <p className="max-w-[60ch] text-[17px] text-white/85">

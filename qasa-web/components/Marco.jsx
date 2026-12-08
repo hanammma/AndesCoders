@@ -149,7 +149,7 @@ export function Portada({ antetitulo, titulo, children, lado }) {
   return (
     <section className="tono-oscuro relative isolate rounded-3xl bg-gradient-to-br from-puna-900 via-puna to-[#2f6b3f] px-5 py-7 text-white shadow-xl shadow-puna/20 sm:px-8 sm:py-9 print:bg-none print:text-black print:shadow-none">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-3xl"><Andenes /></div>
-      <div className={`grid items-center gap-7 ${lado ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]" : ""}`}>
+      <div className={`grid grid-cols-1 items-center gap-7 ${lado ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]" : ""}`}>
         <div className="min-w-0">
           {antetitulo && <p className="antetitulo">{antetitulo}</p>}
           <h1 className="mt-2 text-[clamp(32px,4.4vw,52px)] font-extrabold">{titulo}</h1>
