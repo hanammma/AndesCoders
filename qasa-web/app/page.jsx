@@ -54,7 +54,7 @@ function Celular() {
         <div className="space-y-2 p-3 text-[15px]">
           <div className="rounded-xl rounded-tl-sm bg-white p-3 shadow-sm">
             <div className="flex items-center gap-2 font-bold"><span className="inline-block h-3.5 w-3.5 rounded-full bg-n1" /> Helada leve esta noche</div>
-            <p className="mt-1">Chacras de papa cerca de Carhuaz, 3 849 m: mínima de <b>1,4 °C</b> a las <b>6:00 a. m.</b></p>
+            <p className="mt-1">Chacras de papa cerca de Carhuaz, 3 849 m: mínima de <b>1,2 °C</b> a las <b>6:00 a. m.</b></p>
             <ul className="mt-2 list-disc space-y-0.5 pl-4">
               <li>Riega entre las 4 y las 6 p. m.</li>
               <li>Revisa tus plantas al amanecer.</li>
@@ -92,10 +92,11 @@ export default function Inicio() {
       <section className="relative isolate overflow-hidden bg-puna-900 text-white">
         <HeroScene />
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-puna-900 via-puna-900/85 to-transparent lg:hidden" />
+        <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-puna-900/90 via-puna-900/60 to-transparent lg:block" />
         <div className="relative mx-auto grid max-w-[1240px] gap-10 px-4 pb-40 pt-28 sm:px-8 lg:min-h-[min(100svh,900px)] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:pb-56 lg:pt-36">
           <div className="max-w-[620px]">
             <p className="font-semibold text-hielo">Para municipalidades, Defensa Civil y agricultores</p>
-            <h1 className="mt-2 text-[clamp(40px,6vw,72px)] font-extrabold">Sepa hoy qué comunidades helarán esta noche</h1>
+            <h1 className="mt-2 text-[clamp(40px,5.4vw,68px)] font-extrabold [text-shadow:0_2px_18px_rgba(12,29,23,.6)]">Sepa hoy qué comunidades helarán esta noche</h1>
             <p className="mt-5 max-w-[540px] text-lg text-white/90">
               Qasa lleva el pronóstico global de 27 km a un mapa de 3 km con inteligencia artificial. La municipalidad ve qué pueblos de la Cordillera Blanca tendrán helada y qué apoyo dar; el agricultor y el pastor reciben consejos para su cultivo y sus animales, por WhatsApp y en quechua.
             </p>
@@ -115,7 +116,7 @@ export default function Inicio() {
           <div>
             <h2 className="text-[clamp(32px,4vw,48px)] font-extrabold">El pronóstico de siempre no ve tu chacra</h2>
             <p className="mt-5">El pronóstico global da una sola cifra cada 27 km: el fondo del valle, la ladera y la puna quedan en el mismo bloque. En la Cordillera Blanca, a la misma hora, puede haber más de 30 °C de diferencia entre la costa y un nevado.</p>
-            <p className="mt-4">Qasa usa el mismo pronóstico, pero nuestro modelo de IA lo lleva a celdas de 3 km mirando el relieve real. Esta es una noche fría real, del 1 al 2 de agosto de 2024: en las chacras altas de Carhuaz el pronóstico global marcaba −3,5 °C y Qasa 1,4 °C, una helada leve y no una fuerte.</p>
+            <p className="mt-4">Qasa usa el mismo pronóstico, pero nuestro modelo de IA lo lleva a celdas de 3 km mirando el relieve real. Esta es una noche fría real, del 1 al 2 de agosto de 2024: en las chacras altas de Carhuaz el pronóstico global marcaba −3,5 °C y Qasa 1,2 °C, una helada leve y no una fuerte.</p>
             <p className="mt-4 font-semibold">No exagera ni minimiza: da el valor de tu zona.</p>
           </div>
           <Comparador />
@@ -169,11 +170,11 @@ export default function Inicio() {
         <div className="mx-auto grid max-w-[1240px] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center">
           <div>
             <h2 className="text-[clamp(32px,4vw,48px)] font-extrabold">El mismo modelo que compite en Kaggle</h2>
-            <p className="mt-5 text-white/90">Una red convolucional que lleva el GFS a la grilla de 3 km usando el relieve, en un ensamble de modelos, entrenada solo con la data oficial de la Hackathon IA PUCP 2026. En Qasa corre tal cual, dentro de tu celular: sin servidor y sin cuentas.</p>
+            <p className="mt-5 text-white/90">Parte del GFS llevado a 3 km y una red convolucional corrige ese mapa mirando el relieve y el pronóstico de 3 horas antes y después. Se entrenó solo con la data oficial de la Hackathon IA PUCP 2026. En Qasa corre el modelo v4 (0,494 en Kaggle; 5 de sus 10 redes) dentro de tu celular: sin servidor y sin cuentas.</p>
             <p className="mt-4 text-white/70">Su punto débil es el viento, y lo decimos: a 3 km el relieve aún se suaviza y una hondonada pequeña puede helar más de lo que marca.</p>
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-8">
-            {[["0,499", "score en Kaggle: reduce el error 50 % frente a la climatología"], ["3 km", "por celda, cada hora, 4 variables"], ["~4 s", "para toda la noche, en el navegador"], ["11 MB", "pesa el modelo; se descarga una vez"]].map(([a, b]) => (
+            {[["0,499", "nuestro mejor score en Kaggle (mezcla de modelos): 50 % menos error que la climatología"], ["3 km", "por celda, cada hora, 4 variables"], ["~10 s", "para toda la noche, en el navegador"], ["26 MB", "pesa el modelo; se descarga una vez"]].map(([a, b]) => (
               <div key={a} className="border-t border-white/25 pt-3">
                 <dt className="font-display text-[clamp(36px,4vw,52px)] font-extrabold leading-none text-hielo">{a}</dt>
                 <dd className="mt-2 text-white/85">{b}</dd>

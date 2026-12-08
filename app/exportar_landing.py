@@ -7,16 +7,17 @@ import numpy as np
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "app"))
-from modelo import ModeloAndes          # noqa: E402
-from gfs_forecast import make_windows   # noqa: E402
+import onnxruntime as ort              # noqa: E402
+from exportar_onnx_v4 import ventanas   # noqa: E402  (el mismo modelo v4 que corre en la web)
 
 norm = np.load(RAIZ / "models" / "norm.npz")
 te = np.load(RAIZ / "data" / "test.npz")
 X, t = te["X"], te["times"].astype(str)
 noche = [i for i, s in enumerate(t) if "2024080123" <= s <= "2024080212"]   # 18:00 a 07:00 de Lima
 
-Xw, _ = make_windows(X, t)
-Y = ModeloAndes(device="cpu").predecir(Xw[noche], t[noche])
+Xw = ventanas(X, t)[noche]
+h = np.array([int(s[-2:]) for s in t[noche]], dtype=np.int64)
+Y = ort.InferenceSession(str(RAIZ / "qasa-web" / "public" / "modelo.onnx")).run(None, {"x": Xw, "h": h})[0]
 tmin_modelo = Y[..., 1].min(0) - 273.15                   # (70, 35), fila 0 = sur
 tmin_gfs = X[noche, ..., 1].min(0) - 273.15               # (17, 13), fila 0 = norte
 
