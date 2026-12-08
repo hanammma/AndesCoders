@@ -84,7 +84,7 @@ Web (agricultor · pastor · municipalidad) + WhatsApp + PDF + panel de reportes
   - Una red convolucional con decoder residual corrige ese punto de partida mirando el GFS de *t−3* a *t+3* y el relieve (DEM).
   - La versión de la web promedia 5 semillas, exportadas a ONNX (26 MB). La normalización y el promedio van dentro del grafo.
 - **Validación:** corte temporal (se entrena hasta mediados de junio y se valida en la 2.ª quincena), nunca con un split aleatorio.
-- **Envío final en Kaggle:** una mezcla de 5 familias de modelos (30 % v4, 10 % v3, 20 % v1, 20 % fut, 20 % skip) con **0,49870** en el público. Se reproduce con `train/submission_notebook.ipynb`, que la verifica contra el archivo enviado. La web corre el v4, que es la familia principal de la mezcla y saca **0,49368** solo.
+- **Envíos finales en Kaggle (los 2 seleccionados):** la mezcla 50 % v4 + 25 % v3 + 25 % v1, con **0,49897** en el público, y la mezcla 30 % v4 + 10 % v3 + 20 % v1 + 20 % fut + 20 % skip, con **0,49875**. Las dos se reproducen con `train/submission_notebook.ipynb`, que las compara con los archivos enviados. La web corre el v4, que es la familia principal de ambas y saca **0,49368** solo.
 - **Datos:** solo la data oficial de la competencia. Los reportes de la comunidad no se usan para entrenar; sirven para validar.
 - **Velocidad:** unos 10 s para toda la noche en el navegador; la primera vez un poco más, porque descarga el modelo.
 
@@ -139,7 +139,7 @@ pip install -r requirements.txt
 ```
 
 1. Baja la data oficial a `data/` (`kaggle competitions download -c hackathon-ia-pucp-2026`).
-2. Corre `train/submission_notebook.ipynb` desde la raíz del repositorio. Con `ENTRENAR = False` carga los pesos de `models/` y arma el `submission.csv` final en unos 10 minutos en CPU; con `ENTRENAR = True` vuelve a entrenar.
+2. Corre `train/submission_notebook.ipynb` desde la raíz del repositorio. Con `ENTRENAR = False` carga los pesos de `models/` y arma los 2 envíos finales (`submission.csv` y `submission_2.csv`) en unos 10 minutos en CPU; con `ENTRENAR = True` vuelve a entrenar.
 3. El v4 se entrena con `train/notebook_v4_kaggle.ipynb` (GPU T4) y sus pesos quedan en `models/`.
 4. Para llevarlos a la web: `python app/exportar_onnx_v4.py`, que genera `qasa-web/public/modelo.onnx` y lo verifica contra PyTorch.
 
