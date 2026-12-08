@@ -266,16 +266,16 @@ function AlertaZona({ reportes, distrito, mios, onConfirmar }) {
       {!reportes.length && <p className="mt-3 rounded-2xl bg-salvia px-4 py-3 text-[15px]">{t("Nadie ha reportado todavía. Sé el primero si ves algo.", "Manaraq pipis willakuntsu. Imatapis rikarqa, punta willakuq kay.")}</p>}
       <ul className="mt-3 space-y-2.5">
         {reportes.slice(0, 8).map((r) => {
-          const t = tipoDe(r.tipo), s = SEVERIDAD[(r.severidad || 1) - 1];
+          const tp = tipoDe(r.tipo), s = SEVERIDAD[(r.severidad || 1) - 1];
           return (
             <li key={r.id} className="flex gap-3 rounded-2xl border border-black/10 p-3">
-              <Icono nombre={t.ico} size={30} className="mt-0.5 shrink-0" />
+              <Icono nombre={tp.ico} size={30} className="mt-0.5 shrink-0" />
               <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 font-semibold">{t.t}{r.tipo !== "senal" && r.tipo !== "apoyo" && <span className="flex items-center gap-1 text-sm font-normal opacity-80"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{s.t.toLowerCase()}</span>}</div>
+                <div className="flex flex-wrap items-center gap-x-2 font-semibold">{t(tp.t, tp.qu)}{r.tipo !== "senal" && r.tipo !== "apoyo" && <span className="flex items-center gap-1 text-sm font-normal opacity-80"><span className="h-2.5 w-2.5 rounded-full" style={{ background: s.color }} />{t(s.t, s.qu).toLowerCase()}</span>}</div>
                 <div className="text-sm opacity-70">{[r.comunidad, fechaCorta(r.creado)].filter(Boolean).join(" · ")}</div>
                 {r.descripcion && <p className="mt-1 text-[15px]">{r.descripcion}</p>}
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm">
-                  {r.confirmaciones > 0 && <span className="opacity-75">{r.confirmaciones} vecino{r.confirmaciones > 1 ? "s" : ""} también lo vi{r.confirmaciones > 1 ? "eron" : "o"}</span>}
+                  {r.confirmaciones > 0 && <span className="opacity-75">{r.confirmaciones} {t(r.confirmaciones > 1 ? "vecinos también lo vieron" : "vecino también lo vio", "llaqtamasi rikarqanmi")}</span>}
                   {!mios.includes(r.id) && (hecho[r.id]
                     ? <span className="font-semibold text-hoja">{t("Gracias por confirmar", "Yusulpaa")}</span>
                     : <button onClick={async () => { setHecho({ ...hecho, [r.id]: 1 }); await onConfirmar(r.id); }} className="rounded-full border border-puna/30 px-3 py-1 font-semibold text-puna hover:bg-salvia">{t("Yo también lo vi", "Noqapis rikarqaa")}</button>)}
@@ -302,11 +302,11 @@ function MisReportes({ reportes }) {
           return (
             <li key={r.id} className="py-3">
               <div className="flex items-center justify-between gap-3">
-                <span className="flex min-w-0 items-center gap-2 font-semibold"><Icono nombre={tipoDe(r.tipo).ico} size={24} /> <span className="truncate">{tipoDe(r.tipo).t}</span></span>
-                <span className="shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold" style={{ color: e.color, background: e.fondo }}>{e.t}</span>
+                <span className="flex min-w-0 items-center gap-2 font-semibold"><Icono nombre={tipoDe(r.tipo).ico} size={24} /> <span className="truncate">{t(tipoDe(r.tipo).t, tipoDe(r.tipo).qu)}</span></span>
+                <span className="shrink-0 rounded-full px-2.5 py-0.5 text-sm font-semibold" style={{ color: e.color, background: e.fondo }}>{t(e.t, e.qu)}</span>
               </div>
-              <div className="mt-0.5 text-sm opacity-70">{fechaCorta(r.creado)}{r.pide_apoyo ? " · pediste apoyo" : ""}</div>
-              {r.nota_municipal && <p className="mt-1.5 rounded-xl bg-salvia px-3 py-2 text-[15px]"><b>Municipalidad:</b> {r.nota_municipal}</p>}
+              <div className="mt-0.5 text-sm opacity-70">{fechaCorta(r.creado)}{r.pide_apoyo ? t(" · pediste apoyo", " · yanapakuyta mañakurqanki") : ""}</div>
+              {r.nota_municipal && <p className="mt-1.5 rounded-xl bg-salvia px-3 py-2 text-[15px]"><b>{t("Municipalidad:", "Municipalidad:")}</b> {r.nota_municipal}</p>}
             </li>
           );
         })}

@@ -165,7 +165,7 @@ function Reportes({ lista, distrito, onCambio }) {
       </section>
       <section className="ficha p-3 lg:sticky lg:top-20 lg:self-start" aria-labelledby="t-mapa-c">
         <div className="px-2 pb-3 pt-2"><p className="antetitulo">{t("Ubicación", "Maychaw")}</p><h2 id="t-mapa-c" className="mt-1 text-2xl font-extrabold">{t(<>Dónde <em>están</em></>, <>Maychaw <em>kaykan</em></>)}</h2>
-          <p className="mt-1 text-sm opacity-70">{t("Solo reportes que compartieron ubicación. Borde rojo: piden apoyo.", "Maychaw kanqanta willakuqkunalla. Puka muyuy: yanapakuyta mañakuyan.")}</p></div>
+          <p className="mt-1 text-sm opacity-70">{t("Solo reportes que compartieron ubicación. Borde rojo: piden apoyo. Toca un punto para abrirlo en Google Maps.", "Maychaw kanqanta willakuqkunalla. Puka muyuy: yanapakuyta mañakuyan. Google Mapschaw kichanapaq huk puntuta tupay.")}</p></div>
         <MapaReportes reportes={vis} centro={[p.lat, p.lon]} alto="420px" onElegir={(id) => { setAbierto(id); document.getElementById(`caso-${id}`)?.scrollIntoView({ behavior: "smooth", block: "center" }); }} />
         <div className="flex flex-wrap gap-4 px-2 pb-1 pt-3 text-sm">
           {SEVERIDAD.map((s) => <span key={s.n} className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full" style={{ background: s.color }} />{t(s.t, s.qu)}</span>)}
@@ -210,6 +210,7 @@ function Caso({ r, abierto, onAbrir, onCambio }) {
                 {cel && <a href={`https://api.whatsapp.com/send?phone=51${cel}&text=${msj}`} target="_blank" rel="noopener" className="boton-suave"><Icono nombre="whatsapp" size={18} /> WhatsApp</a>}
                 {r.lat != null && <a href={`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}`} target="_blank" rel="noopener" className="boton-suave"><Icono nombre="ubicacion" size={18} /> {tr("Cómo llegar", "Imanuy chayay")}</a>}
               </div>
+              {r.lat != null && <p className="text-sm"><span className="opacity-70">{tr("Ubicación exacta:", "Maychaw kaykan:")} {Number(r.lat).toFixed(5)}, {Number(r.lon).toFixed(5)} · </span><a href={`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`} target="_blank" rel="noopener" className="font-semibold text-hoja underline underline-offset-2 dark:text-brote">{tr("ver en Google Maps", "Google Mapschaw rikay")}</a></p>}
               {!cel && <p className="text-sm opacity-70">{tr("No dejó celular.", "Manam celularta saqirqantsu.")}</p>}
             </div>
             {r.foto && (foto
