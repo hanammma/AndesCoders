@@ -149,7 +149,13 @@ create policy "ver reportes" on reportes for select using (autor = auth.uid() or
 drop policy if exists "municipal atiende" on reportes;
 create policy "municipal atiende" on reportes for update using (es_municipal_de(distrito)) with check (es_municipal_de(distrito));
 
-grant select on reportes_publicos to anon, authenticated;
+-- Permisos de la API explícitos (por si el proyecto no los da automáticamente). RLS sigue filtrando fila por fila.
+grant usage on schema public to anon, authenticated;
+grant select on distritos, contactos, reportes_publicos to anon, authenticated;
+grant select, insert, update on perfiles, reportes to authenticated;
+grant insert, update, delete on contactos to authenticated;
+revoke all on codigos_municipales from anon, authenticated;
+grant execute on function es_municipal_de(text), mi_rol(), activar_municipal(text, text, text), confirmar_reporte(uuid) to authenticated;
 
 -- ── Fotos de evidencia (bucket privado) ──
 insert into storage.buckets (id, name, public) values ('evidencias', 'evidencias', false) on conflict (id) do nothing;
