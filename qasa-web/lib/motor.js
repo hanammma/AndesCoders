@@ -187,11 +187,15 @@ let ultimo = {};
 export let inicioCarga = null;
 export function pronostico({ ejemplo = false } = {}) {
   const clave = ejemplo ? "ejemplo" : "hoy";
-  if (!ultimo[clave]) {
-    if (!inicioCarga) inicioCarga = Date.now();
-    ultimo[clave] = calcular(ejemplo).catch((e) => { delete ultimo[clave]; inicioCarga = null; throw e; });
+  // vale 1 hora (como el GFS guardado) y solo para la misma noche: una pestaña abierta por horas se actualiza sola
+  const noche = ejemplo ? "" : nocheObjetivo(new Date())[0].getTime();
+  const u = ultimo[clave];
+  if (!u || u.noche !== noche || Date.now() - u.hora > 3600e3) {
+    inicioCarga = Date.now();
+    const promesa = calcular(ejemplo).catch((e) => { delete ultimo[clave]; inicioCarga = null; throw e; });
+    ultimo[clave] = { promesa, noche, hora: Date.now() };
   }
-  return ultimo[clave];
+  return ultimo[clave].promesa;
 }
 async function calcular(ejemplo) {
   await cargarMotor();
