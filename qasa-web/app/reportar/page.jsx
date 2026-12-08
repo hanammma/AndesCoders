@@ -56,7 +56,7 @@ export default function Reportar() {
         {D.modo() === "local" && (
           <p className="mt-4 flex items-start gap-2 rounded-2xl bg-hielo-50 px-4 py-3 text-[15px]">
             <Icono nombre="reporte" size={20} className="mt-0.5 shrink-0" />
-            <span><b>Modo de prueba:</b> los reportes se guardan solo en este equipo. Cuando el equipo de Qasa conecte la base de datos, llegarán a la municipalidad desde cualquier celular.</span>
+            <span><b>{t("Modo de prueba:", "Prueba modo:")}</b> {t("los reportes se guardan solo en este equipo. Cuando el equipo de Qasa conecte la base de datos, llegarán a la municipalidad desde cualquier celular.", "willakuykuna kay equipollachaw waqaychakun. Qasa equipo base de datosta tinkuchiptin, ima celularpitapis municipalidadman chayanqa.")}</span>
           </p>
         )}
         {aviso && <p role="status" className="mt-4 rounded-2xl bg-[#e1f3e5] px-4 py-3 font-semibold text-[#1f5d2e]">{aviso}</p>}

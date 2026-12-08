@@ -11,6 +11,10 @@ import {
   rancha, animales, entenderPregunta, responderTema,
 } from "../lib/asistente";
 
+// Nombres en runasimi para los botones de cultivos y animales.
+const NOMBRE_QU = { papa: "Papa", oca: "Uqa", olluco: "Ulluku", haba: "Hawas", quinua: "Kinwa", maiz: "Sara",
+  alpaca: "Paqukuna, llamakuna", oveja: "Uushakuna", vaca: "Waakakuna", cuy: "Quwikuna, wallpakuna" };
+
 // Asistente guiado: responde con los datos de la noche de la zona (curva hora por hora, humedad, viento,
 // mes) y una base de consejos agronómicos generales. Se puede tocar opciones o escribir una pregunta.
 export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemplo = false }) {
@@ -36,8 +40,8 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
       modo === "animal" ? "¿Qué animales tienes? También puedes escribirme tu pregunta." : "¿Qué cultivo tienes? También puedes escribirme tu pregunta.",
     ] } }]);
     setOpciones(modo === "animal"
-      ? Object.entries(ANIMALES).map(([id, a]) => ({ t: a.nombre, ico: id, f: () => elegirAnimal(id) }))
-      : Object.entries(CULTIVOS).map(([id, cu]) => ({ t: cu.nombre, ico: id, f: () => elegirCultivo(id) })));
+      ? Object.entries(ANIMALES).map(([id, a]) => ({ t: t(a.nombre, NOMBRE_QU[id]), ico: id, f: () => elegirAnimal(id) }))
+      : Object.entries(CULTIVOS).map(([id, cu]) => ({ t: t(cu.nombre, NOMBRE_QU[id]), ico: id, f: () => elegirCultivo(id) })));
   }
   useEffect(inicio, [c, pueblo, modo, idioma]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const el = caja.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }, [msgs]);
@@ -107,7 +111,7 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
   }
 
   return (
-    <section aria-label="Asistente Qasa" className="flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-[#eef3ec] text-[#13201b] dark:border-white/15">
+    <section aria-label={t("Asistente Qasa", "Qasapa yanapaqnin")} className="flex flex-col overflow-hidden rounded-2xl border border-black/10 bg-[#eef3ec] text-[#13201b] dark:border-white/15">
       <div className="flex items-center gap-3 bg-puna px-4 py-3 text-white">
         <div className="grid h-9 w-9 place-items-center rounded-full bg-hielo font-display font-extrabold text-puna">Q</div>
         <div className="leading-tight"><div className="font-semibold">{t("Asistente Qasa", "Qasapa yanapaqnin")}</div><div className="text-xs opacity-80">{t("responde con el pronóstico de tu zona", "markaykipa pronósticonwan kutichin")}</div></div>
@@ -132,7 +136,7 @@ export default function Asistente({ zona, horas, pueblo, modo = "cultivo", ejemp
           className="min-w-0 flex-1 rounded-full border border-black/15 bg-white px-4 py-2 text-[15px]" />
         <button type="submit" className="rounded-full bg-puna px-4 py-2 font-semibold text-white hover:bg-puna-700">{t("Enviar", "Kachay")}</button>
       </form>
-      <p className="bg-white/70 px-4 pb-3 text-xs opacity-70">Consejos generales de manejo (SENAMHI, INIA, CIP, FAO) adaptados al pronóstico de tu zona. Valídalos con la Agencia Agraria de tu provincia.</p>
+      <p className="bg-white/70 px-4 pb-3 text-xs opacity-70">{t("Consejos generales de manejo (SENAMHI, INIA, CIP, FAO) adaptados al pronóstico de tu zona. Valídalos con la Agencia Agraria de tu provincia.", "SENAMHI, INIA, CIP, FAO yachachikuyninkuna, markaykipa pronósticunman allichasqa. Provinciaykipa Agencia Agrarianwan tapukuy.")}</p>
     </section>
   );
 }

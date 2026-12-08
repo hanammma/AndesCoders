@@ -10,15 +10,16 @@ export const TIPOS = [
 ];
 export const tipoDe = (id) => TIPOS.find((x) => x.id === id) || TIPOS[0];
 export const SEVERIDAD = [
-  { n: 1, t: "Poco", qu: "Ichikllla", d: "algunas plantas o animales", dqu: "wakin yurakuna o uywakuna", color: "#f2c230" },
+  { n: 1, t: "Poco", qu: "Ichiklla", d: "algunas plantas o animales", dqu: "wakin yurakuna o uywakuna", color: "#f2c230" },
   { n: 2, t: "Regular", qu: "Chawpi", d: "una parte de la chacra o del rebaño", dqu: "chakrapa o uywakunapa chawpin", color: "#f08a24" },
   { n: 3, t: "Mucho", qu: "Achka", d: "casi todo se perdió", dqu: "ichanqa llapan ushakarqan", color: "#d62839" },
 ];
 export const ESTADOS = {
-  nuevo: { t: "Nuevo", color: "#2a7fbf", fondo: "#e3f0fb" },
-  en_atencion: { t: "En atención", color: "#b26b00", fondo: "#fdf0d9" },
-  atendido: { t: "Atendido", color: "#1f7a3a", fondo: "#e1f3e5" },
+  nuevo: { t: "Nuevo", qu: "Musuq", color: "#2a7fbf", fondo: "#e3f0fb" },
+  en_atencion: { t: "En atención", qu: "Rikachikaykan", color: "#b26b00", fondo: "#fdf0d9" },
+  atendido: { t: "Atendido", qu: "Rikachikurqanna", color: "#1f7a3a", fondo: "#e1f3e5" },
 };
+export const CONTACTO_QU = { "Centro de salud": "Hampina wasi", "Policía": "Policía", "Radio local": "Markapa radion", "Otro": "Huk" };
 export const TIPOS_CONTACTO = ["COE / Defensa Civil", "Centro de salud", "Agencia Agraria", "Policía", "Bomberos", "Radio local", "Teniente gobernador", "Otro"];
 // Números nacionales de emergencia del Perú
 export const NACIONALES = [

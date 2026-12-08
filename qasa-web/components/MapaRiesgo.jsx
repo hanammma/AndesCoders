@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "./Idioma";
 import { useEffect, useRef } from "react";
 import { NIVELES, NX, NY, datosEstaticos } from "../lib/motor";
 
@@ -10,6 +11,7 @@ const cargarLeaflet = () => import("leaflet").then((m) => { window.L = m.default
 // Mapa con la capa de riesgo de 3 km y los pueblos como círculos con su nivel.
 // puntos: [{ n, lat, lon, nivel }]; seleccionado: nombre; onElegir(nombre)
 export default function MapaRiesgo({ R, puntos = [], seleccionado, onElegir, alto = "420px" }) {
+  const t = useT();
   const caja = useRef(null), mapa = useRef(null), capas = useRef([]);
 
   useEffect(() => {
@@ -56,5 +58,5 @@ export default function MapaRiesgo({ R, puntos = [], seleccionado, onElegir, alt
     });
   }
 
-  return <div ref={caja} style={{ height: alto }} className="z-0 w-full overflow-hidden rounded-2xl bg-hielo-50" role="img" aria-label="Mapa de riesgo de helada por zona" />;
+  return <div ref={caja} style={{ height: alto }} className="z-0 w-full overflow-hidden rounded-2xl bg-hielo-50" role="img" aria-label={t("Mapa de riesgo de helada por zona", "Qasa peligropa mapan")} />;
 }

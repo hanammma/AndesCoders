@@ -91,7 +91,7 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
                   <p className="mt-3 rounded-2xl bg-hielo-50 px-3 py-2 text-sm text-[#13201b]">{t("Cielo seco y sin viento: la helada en el suelo puede ser más fuerte que esta cifra.", "Wayra mana kaptin, pachachaw qasaqa aswan sinchim kanman.")}</p>}
               </section>
               <section aria-labelledby="t-mapa" className="ficha p-3">
-                <div className="px-2 pb-3 pt-2"><p className="antetitulo">Mapa de 3 km</p><h2 id="t-mapa" className="mt-1 text-2xl font-extrabold">{t(<>Tu zona <em>y las vecinas</em></>, <>Markayki <em>kuchunkunawan</em></>)}</h2></div>
+                <div className="px-2 pb-3 pt-2"><p className="antetitulo">{t("Mapa de 3 km", "3 km mapa")}</p><h2 id="t-mapa" className="mt-1 text-2xl font-extrabold">{t(<>Tu zona <em>y las vecinas</em></>, <>Markayki <em>kuchunkunawan</em></>)}</h2></div>
                 <MapaRiesgo R={R} puntos={puntos} seleccionado={p.n} onElegir={elegir} alto="340px" />
                 <div className="px-2 pb-1 pt-3"><Leyenda /></div>
               </section>
@@ -119,13 +119,14 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
 
 // Temperatura de la noche: Qasa 3 km frente al GFS 27 km.
 function Curva({ k, horas }) {
+  const t = useT();
   const W = 360, H = 130, p = 28, a = k.curva, b = k.curvaGFS, n = a.length;
   const lo = Math.min(...a, ...b, 0) - 1, hi = Math.max(...a, ...b) + 1;
   const X = (i) => p + (i * (W - 2 * p)) / Math.max(n - 1, 1), Y = (v) => H - p - ((v - lo) * (H - 2 * p)) / (hi - lo);
   const linea = (s) => s.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join("");
   return (
     <figure className="mt-4">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Temperatura hora por hora durante la noche">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={t("Temperatura hora por hora durante la noche", "Tsakaypa temperaturan sapa hora")}>
         <line x1={p} x2={W - p} y1={Y(0)} y2={Y(0)} stroke="#4f9fd8" strokeDasharray="4 3" />
         <text x={W - p + 3} y={Y(0) + 4} fontSize="11" fill="currentColor" opacity=".7">0°</text>
         <path d={linea(b)} fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth="2" strokeDasharray="5 4" />

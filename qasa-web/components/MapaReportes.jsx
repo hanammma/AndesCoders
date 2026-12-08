@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { useT } from "./Idioma";
 import { tipoDe, SEVERIDAD } from "../lib/comunidad";
 import "leaflet/dist/leaflet.css";
 
@@ -7,6 +8,7 @@ const cargarLeaflet = () => import("leaflet").then((m) => { window.L = m.default
 
 // Mapa de reportes con ubicación. Los que piden apoyo llevan borde rojo grueso.
 export default function MapaReportes({ reportes, centro, alto = "360px", onElegir }) {
+  const t = useT();
   const caja = useRef(null), mapa = useRef(null), capa = useRef(null), visto = useRef("");
   useEffect(() => {
     let vivo = true;
@@ -34,5 +36,5 @@ export default function MapaReportes({ reportes, centro, alto = "360px", onElegi
     const clave = con.map((r) => r.id).join();
     if (con.length && clave !== visto.current) { visto.current = clave; m.fitBounds(L.latLngBounds(con.map((r) => [r.lat, r.lon])).pad(0.3), { maxZoom: 13 }); }
   }
-  return <div ref={caja} style={{ height: alto }} className="z-0 w-full overflow-hidden rounded-2xl bg-hielo-50" role="img" aria-label="Mapa de reportes de la comunidad" />;
+  return <div ref={caja} style={{ height: alto }} className="z-0 w-full overflow-hidden rounded-2xl bg-hielo-50" role="img" aria-label={t("Mapa de reportes de la comunidad", "Ayllupa willakuyninkunapa mapan")} />;
 }

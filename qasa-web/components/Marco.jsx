@@ -5,6 +5,7 @@ import Buscador from "./Buscador";
 import Icono, { Insignia } from "./Iconos";
 import { SelectorIdioma, useT } from "./Idioma";
 
+export const RANGO_QU = ["3 °C-pita masmi", "0 – 3 °C", "−3 – 0 °C", "−3 °C-pita uraypa"];
 export const NIVEL_QU = ["Mana qasa", "Ichik qasa", "Chawpi qasa", "Hatun qasa"];
 
 const SECCIONES = [
@@ -183,7 +184,7 @@ export function Leyenda() {
       {NIVELES.map((n, i) => (
         <li key={n.nombre} className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm" style={{ background: n.color }} />
-          {t(n.nombre, NIVEL_QU[i])} <span className="opacity-60">({n.rango})</span>
+          {t(n.nombre, NIVEL_QU[i])} <span className="opacity-60">({t(n.rango, RANGO_QU[i])})</span>
         </li>
       ))}
     </ul>
