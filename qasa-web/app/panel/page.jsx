@@ -9,6 +9,7 @@ import { NIVEL_QU } from "../../components/Marco";
 import { NIVELES, buscarPueblo } from "../../lib/motor";
 import * as D from "../../lib/datos";
 import ResumenComunidad from "../../components/ResumenComunidad";
+import { enlaceWhatsApp, esCelular } from "../../lib/mensajes";
 
 const MapaReportes = dynamic(() => import("../../components/MapaReportes"), { ssr: false });
 
@@ -188,7 +189,9 @@ function Caso({ r, abierto, onAbrir, onCambio }) {
   const nom = r.nombre?.split(" ")[0] || "";
   const es = `👋 Hola ${nom}, le escribimos de la Municipalidad de ${r.distrito} por su reporte de ${nombresTipos(r, (x) => x).toLowerCase()} en Qasa. ¿Cómo está usted y su familia? ¿Qué apoyo necesita? 🏛️`;
   const qu = `👋 Allillanchu ${nom}, ${r.distrito} municipalidadpitam qillqamuyaa, Qasachaw willakuyniykipita (${nombresTipos(r, (a, b) => b || a).toLowerCase()}). ¿Imanuylla kaykanki, familiaykipis? ¿Ima yanapakuytataq munanki? 🏛️`;
-  const msj = encodeURIComponent(tr("es", "qu") === "qu" ? `${qu}\n\n${es}` : `${es}\n\n${qu}`);
+  const msj = tr("es", "qu") === "qu" ? `${qu}\n\n${es}` : `${es}\n\n${qu}`;
+  const [enCel, setEnCel] = useState(true);
+  useEffect(() => setEnCel(esCelular()), []);
   return (
     <li id={`caso-${r.id}`} className={`scroll-mt-24 rounded-2xl border ${r.pide_apoyo && r.estado !== "atendido" ? "border-[#d62839]/50 bg-[#fff8f8]" : "border-black/10"}`}>
       <button onClick={onAbrir} aria-expanded={abierto} className="flex w-full items-start gap-3 p-3.5 text-left">
@@ -213,7 +216,7 @@ function Caso({ r, abierto, onAbrir, onCambio }) {
               {r.tmin_qasa != null && <p><b>{tr("Qasa pronosticaba:", "Qasa ninqan:")}</b> {r.tmin_qasa} °C · {tr(NIVELES[Math.max(r.nivel_qasa, 0)]?.nombre, NIVEL_QU[Math.max(r.nivel_qasa, 0)])}</p>}
               <div className="flex flex-wrap gap-2 pt-1">
                 {cel && <a href={`tel:+51${cel}`} className="boton-suave"><Icono nombre="telefono" size={18} /> {tr("Llamar", "Qayay")}</a>}
-                {cel && <a href={`https://api.whatsapp.com/send?phone=51${cel}&text=${msj}`} target="_blank" rel="noopener" className="boton-suave"><Icono nombre="whatsapp" size={18} /> WhatsApp</a>}
+                {cel && <a href={enlaceWhatsApp(msj, { emojis: enCel, cel })} target="_blank" rel="noopener" className="boton-suave"><Icono nombre="whatsapp" size={18} /> WhatsApp</a>}
                 {r.lat != null && <a href={`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lon}`} target="_blank" rel="noopener" className="boton-suave"><Icono nombre="ubicacion" size={18} /> {tr("Cómo llegar", "Imanuy chayay")}</a>}
               </div>
               {r.lat != null && <p className="text-sm"><span className="opacity-70">{tr("Ubicación exacta:", "Maychaw kaykan:")} {Number(r.lat).toFixed(5)}, {Number(r.lon).toFixed(5)} · </span><a href={`https://www.google.com/maps/search/?api=1&query=${r.lat},${r.lon}`} target="_blank" rel="noopener" className="font-semibold text-hoja underline underline-offset-2 dark:text-brote">{tr("ver en Google Maps", "Google Mapschaw rikay")}</a></p>}

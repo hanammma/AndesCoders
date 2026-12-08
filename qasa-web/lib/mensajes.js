@@ -1,13 +1,18 @@
 // Mensajes de WhatsApp, en castellano y runasimi. Usan el formato de WhatsApp (*negrita*, _cursiva_) y emojis
 // sencillos: un círculo de color por nivel de helada y un ícono por sección. Se envían por api.whatsapp.com
-// (no por wa.me, cuya redirección rompe emojis y saltos de línea en WhatsApp Web).
+// (no por wa.me). WhatsApp Web convierte en "�" los emojis que llegan por enlace, así que en computadora el
+// enlace va sin emojis; el botón "Copiar mensaje" sí los conserva (pegados en WhatsApp Web se ven bien).
 import { NIVELES, f1, horaLima, fechaLima } from "./motor";
 import { APOYO_MUNICIPAL } from "./consejos";
 
 const limpio = (s) => s.replace(/\*\*(.+?)\*\*/g, "*$1*").replace(/m\.\./g, "m.").replace(/[   ]/g, " ").replace(/\u2212/g, "-");
 // api.whatsapp.com conserva los saltos de línea; wa.me pasa por una redirección que en WhatsApp Web los pierde.
 export const textoLimpio = (txt) => limpio(txt);
-export const enlaceWhatsApp = (txt) => "https://api.whatsapp.com/send?text=" + encodeURIComponent(limpio(txt));
+export const sinEmojis = (txt) => txt.replace(/\p{Extended_Pictographic}\uFE0F?\u20E3?[ ]?/gu, "").replace(/[ \t]+$/gm, "");
+export const enlaceWhatsApp = (txt, { emojis = true, cel = "" } = {}) =>
+  `https://api.whatsapp.com/send?${cel ? `phone=51${cel}&` : ""}text=` + encodeURIComponent(emojis ? limpio(txt) : sinEmojis(limpio(txt)));
+// En el celular los emojis llegan bien; en computadora (WhatsApp Web o de escritorio) no.
+export const esCelular = () => typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
 
 export function fechaNoche(R) {
   return R.ejemplo ? "noche del 1 al 2 de agosto de 2024 (ejemplo)" : `noche del ${fechaLima(R.horas[0])}`;
