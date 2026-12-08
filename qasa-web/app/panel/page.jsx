@@ -186,8 +186,8 @@ function Caso({ r, abierto, onAbrir, onCambio }) {
   const cel = (r.celular || "").replace(/\D/g, "");
   // Mensaje en los dos idiomas: primero el que usa la municipalidad en la app.
   const nom = r.nombre?.split(" ")[0] || "";
-  const es = `Hola ${nom}, le escribimos de la Municipalidad de ${r.distrito} por su reporte de ${nombresTipos(r, (x) => x).toLowerCase()} en Qasa. ¿Cómo está usted y su familia? ¿Qué apoyo necesita?`;
-  const qu = `Allillanchu ${nom}, ${r.distrito} municipalidadpitam qillqamuyaa, Qasachaw willakuyniykipita (${nombresTipos(r, (a, b) => b || a).toLowerCase()}). ¿Imanuylla kaykanki, familiaykipis? ¿Ima yanapakuytataq munanki?`;
+  const es = `👋 Hola ${nom}, le escribimos de la Municipalidad de ${r.distrito} por su reporte de ${nombresTipos(r, (x) => x).toLowerCase()} en Qasa. ¿Cómo está usted y su familia? ¿Qué apoyo necesita? 🏛️`;
+  const qu = `👋 Allillanchu ${nom}, ${r.distrito} municipalidadpitam qillqamuyaa, Qasachaw willakuyniykipita (${nombresTipos(r, (a, b) => b || a).toLowerCase()}). ¿Imanuylla kaykanki, familiaykipis? ¿Ima yanapakuytataq munanki? 🏛️`;
   const msj = encodeURIComponent(tr("es", "qu") === "qu" ? `${qu}\n\n${es}` : `${es}\n\n${qu}`);
   return (
     <li id={`caso-${r.id}`} className={`scroll-mt-24 rounded-2xl border ${r.pide_apoyo && r.estado !== "atendido" ? "border-[#d62839]/50 bg-[#fff8f8]" : "border-black/10"}`}>
