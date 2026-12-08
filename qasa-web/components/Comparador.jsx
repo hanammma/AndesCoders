@@ -52,7 +52,8 @@ function Panel({ d, tipo }) {
       {PUEBLOS.map(([n, y, x]) => (
         <g key={n}>
           <circle cx={X(x)} cy={Y(y)} r="5" fill="#13201b" stroke="#fff" strokeWidth="2" />
-          <text x={X(x) + 9} y={Y(y) + 5} fontSize="15" fontWeight="700" fill="#13201b"
+          <text x={X(x) > W - 80 ? X(x) - 9 : X(x) + 9} y={Y(y) + 5} fontSize="15" fontWeight="700" fill="#13201b"
+            textAnchor={X(x) > W - 80 ? "end" : "start"}
             style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 4 }}>{n}</text>
         </g>
       ))}

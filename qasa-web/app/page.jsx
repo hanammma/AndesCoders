@@ -15,7 +15,7 @@ const DATOS = [
 const PASOS = [
   { t: "Bajamos el pronóstico global", d: "El GFS, gratis y cada 6 horas, con celdas de 27 km: humedad, temperatura y viento, hora por hora.", icono: "gfs" },
   { t: "Nuestra IA lo lleva a 3 km", d: "Una red neuronal entrenada con el modelo físico WRF y el relieve real convierte esos bloques en un mapa que distingue el valle de la puna.", icono: "ia" },
-  { t: "Avisamos a las 5 p. m.", d: "Para cada pueblo buscamos la chacra de papa más expuesta (3 300 a 3 900 m) y mandamos un semáforo por WhatsApp, en español y quechua.", icono: "wa" },
+  { t: "Avisamos a las 5 p. m.", d: "Para cada pueblo buscamos la chacra de papa más expuesta (3 300 a 3 900 m) y mandamos un semáforo por WhatsApp, en español y quechua.", icono: "wa" },
 ];
 
 function Icono({ tipo }) {
@@ -49,21 +49,21 @@ function Celular() {
       <div className="overflow-hidden rounded-[26px] bg-[#e9efe7] text-[#13201b]">
         <div className="flex items-center gap-2 bg-puna px-4 py-3 text-white">
           <div className="grid h-8 w-8 place-items-center rounded-full bg-hielo font-display text-sm font-extrabold text-puna">Q</div>
-          <div className="leading-tight"><div className="font-semibold">Qasa · Carhuaz</div><div className="text-xs opacity-80">hoy, 5:00 p. m.</div></div>
+          <div className="leading-tight"><div className="font-semibold">Qasa · Carhuaz</div><div className="text-xs opacity-80">hoy, 5:00 p. m.</div></div>
         </div>
         <div className="space-y-2 p-3 text-[15px]">
           <div className="rounded-xl rounded-tl-sm bg-white p-3 shadow-sm">
             <div className="flex items-center gap-2 font-bold"><span className="inline-block h-3.5 w-3.5 rounded-full bg-n1" /> Helada leve esta noche</div>
-            <p className="mt-1">Chacras de papa cerca de Carhuaz, 3 849 m: mínima de <b>1,4 °C</b> a las <b>6:00 a. m.</b></p>
+            <p className="mt-1">Chacras de papa cerca de Carhuaz, 3 849 m: mínima de <b>1,4 °C</b> a las <b>6:00 a. m.</b></p>
             <ul className="mt-2 list-disc space-y-0.5 pl-4">
-              <li>Riega entre las 4 y las 6 p. m.</li>
+              <li>Riega entre las 4 y las 6 p. m.</li>
               <li>Revisa tus plantas al amanecer.</li>
             </ul>
-            <div className="mt-1 text-right text-xs opacity-60">5:00 p. m.</div>
+            <div className="mt-1 text-right text-xs opacity-60">5:00 p. m.</div>
           </div>
           <div className="rounded-xl rounded-tl-sm bg-white p-3 shadow-sm">
             <p><span className="font-bold">Runasimi:</span> Pishi qasa kanqa. Chisyaqpa chakraykita qarpay.</p>
-            <div className="mt-1 text-right text-xs opacity-60">5:00 p. m.</div>
+            <div className="mt-1 text-right text-xs opacity-60">5:00 p. m.</div>
           </div>
         </div>
       </div>
@@ -92,11 +92,11 @@ export default function Inicio() {
       <section className="relative isolate overflow-hidden bg-puna-900 text-white">
         <HeroScene />
         <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-puna-900 via-puna-900/85 to-transparent lg:hidden" />
-        <div className="relative mx-auto grid max-w-[1240px] gap-10 px-4 pb-14 pt-28 sm:px-8 lg:min-h-[min(100svh,860px)] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:pt-36">
+        <div className="relative mx-auto grid max-w-[1240px] gap-10 px-4 pb-40 pt-28 sm:px-8 lg:min-h-[min(100svh,900px)] lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:pb-56 lg:pt-36">
           <div className="max-w-[620px]">
             <h1 className="text-[clamp(40px,6vw,72px)] font-extrabold">¿Helará esta noche en tu chacra?</h1>
             <p className="mt-5 max-w-[540px] text-lg text-white/90">
-              Qasa convierte el pronóstico global de 27 km en un mapa de 3 km con inteligencia artificial y avisa al agricultor de papa, oca y olluco de Carhuaz y Recuay a las 5 p. m., por WhatsApp y en quechua.
+              Qasa convierte el pronóstico global de 27 km en un mapa de 3 km con inteligencia artificial y avisa al agricultor de papa, oca y olluco de Carhuaz y Recuay a las 5 p. m., por WhatsApp y en quechua.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="/app.html" className="rounded-full bg-papa px-6 py-3 font-semibold text-white shadow-lg shadow-black/20 hover:bg-papa-600">Ver la alerta de esta noche</a>
@@ -114,7 +114,7 @@ export default function Inicio() {
           <div>
             <h2 className="text-[clamp(32px,4vw,48px)] font-extrabold">El pronóstico de siempre no ve tu chacra</h2>
             <p className="mt-5">El pronóstico global da una sola cifra cada 27 km: el fondo del valle, la ladera y la puna quedan en el mismo bloque. En la Cordillera Blanca, a la misma hora, puede haber más de 30 °C de diferencia entre la costa y un nevado.</p>
-            <p className="mt-4">Qasa usa el mismo pronóstico, pero nuestro modelo de IA lo lleva a celdas de 3 km mirando el relieve real. Esta es una noche fría real, del 1 al 2 de agosto de 2024: en las chacras altas de Carhuaz el pronóstico global marcaba −3,5 °C y Qasa 1,4 °C, una helada leve y no una fuerte.</p>
+            <p className="mt-4">Qasa usa el mismo pronóstico, pero nuestro modelo de IA lo lleva a celdas de 3 km mirando el relieve real. Esta es una noche fría real, del 1 al 2 de agosto de 2024: en las chacras altas de Carhuaz el pronóstico global marcaba −3,5 °C y Qasa 1,4 °C, una helada leve y no una fuerte.</p>
             <p className="mt-4 font-semibold">No exagera ni minimiza: da el valor de tu zona.</p>
           </div>
           <Comparador />
@@ -157,7 +157,7 @@ export default function Inicio() {
             <div className="mt-4 grid gap-6 md:grid-cols-3">
               <p><b>El agricultor de papa, oca y olluco</b> de Carhuaz y Recuay, con chacras entre 3 300 y 3 900 m, celular básico y WhatsApp.</p>
               <p><b>La decisión de cada tarde:</b> si esta noche riega, cubre el cultivo o prende fogatas, y a qué hora llega lo más frío.</p>
-              <p><b>Cómo le llega:</b> un semáforo por WhatsApp a las 5 p. m.; la Agencia Agraria y la radio local pueden reenviarlo o leerlo en quechua.</p>
+              <p><b>Cómo le llega:</b> un semáforo por WhatsApp a las 5 p. m.; la Agencia Agraria y la radio local pueden reenviarlo o leerlo en quechua.</p>
             </div>
           </div>
         </div>
