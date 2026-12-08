@@ -1,31 +1,50 @@
 "use client";
 import { NIVELES, PROVINCIAS, PUEBLOS, miles } from "../lib/motor";
 import Buscador from "./Buscador";
-import { Insignia } from "./Iconos";
+import Icono, { Insignia } from "./Iconos";
 import { SelectorIdioma, useT } from "./Idioma";
 
 export const NIVEL_QU = ["Mana qasa", "Ichik qasa", "Chawpi qasa", "Hatun qasa"];
 
 const SECCIONES = [
-  { href: "/municipalidad", t: "Municipalidad" },
-  { href: "/agricultor", t: "Agricultor", qu: "Chakrakuq" },
-  { href: "/pastor", t: "Pastor", qu: "Michiq" },
-  { href: "/reportar", t: "Reportar", qu: "Willakuy" },
-  { href: "/panel", t: "Panel municipal" },
+  { href: "/municipalidad", t: "Municipalidad", ico: "municipalidad" },
+  { href: "/agricultor", t: "Agricultor", qu: "Chakrakuq", ico: "agricultor" },
+  { href: "/pastor", t: "Pastor", qu: "Michiq", ico: "alpaca" },
+  { href: "/reportar", t: "Reportar", qu: "Willakuy", ico: "camara" },
 ];
 
 // Barra superior de las pantallas de la app.
+// En celular: logo, panel e idioma arriba; debajo, las cuatro secciones como pestañas con ícono.
 export function Barra({ actual, ejemplo }) {
   const t = useT();
   const q = ejemplo ? "?demo=1" : "";
+  const panel = t("Panel municipal", "Municipalpa panelnin");
   return (
     <header className="sticky top-0 z-[1100] border-b border-white/10 bg-puna-900 text-white print:hidden">
-      <nav className="contenedor flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
-        <a href="/" className="font-display text-2xl font-extrabold tracking-tight">Qasa</a>
-        <div className="flex flex-wrap items-center gap-1 text-[15px]">
+      <nav className="contenedor py-2 md:flex md:items-center md:justify-between md:gap-6 md:py-3">
+        <div className="flex items-center justify-between gap-3">
+          <a href="/" className="font-display text-2xl font-extrabold tracking-tight">Qasa</a>
+          <div className="flex items-center gap-2 md:hidden">
+            <a href="/panel" aria-current={actual === "/panel" ? "page" : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-semibold ${actual === "/panel" ? "bg-white text-puna" : "border border-white/25 hover:bg-white/10"}`}>
+              <Icono nombre="usuario" size={16} trazo={actual === "/panel" ? "#1d3a2b" : "#ffffff"} />{t("Panel", "Panel")}
+            </a>
+            <SelectorIdioma />
+          </div>
+        </div>
+        <div className="mt-2 grid grid-cols-4 gap-1 md:hidden">
           {SECCIONES.map((s) => (
             <a key={s.href} href={s.href + q} aria-current={actual === s.href ? "page" : undefined}
-              className={`rounded-full px-3 py-1.5 ${actual === s.href ? "bg-white font-semibold text-puna" : "opacity-85 hover:bg-white/10 hover:opacity-100"}`}>
+              className={`flex min-w-0 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-center text-[12px] leading-tight ${actual === s.href ? "bg-white font-semibold text-puna" : "opacity-85 hover:bg-white/10"}`}>
+              <Icono nombre={s.ico} size={22} trazo={actual === s.href ? "#1d3a2b" : "#ffffff"} />
+              <span className="w-full truncate">{t(s.t, s.qu)}</span>
+            </a>
+          ))}
+        </div>
+        <div className="hidden items-center gap-1 text-[15px] md:flex">
+          {[...SECCIONES, { href: "/panel", t: panel }].map((s) => (
+            <a key={s.href} href={s.href + (s.href === "/panel" ? "" : q)} aria-current={actual === s.href ? "page" : undefined}
+              className={`whitespace-nowrap rounded-full px-3 py-1.5 ${actual === s.href ? "bg-white font-semibold text-puna" : "opacity-85 hover:bg-white/10 hover:opacity-100"}`}>
               {t(s.t, s.qu)}
             </a>
           ))}

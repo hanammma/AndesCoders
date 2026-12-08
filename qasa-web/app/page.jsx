@@ -94,7 +94,15 @@ export default function Inicio() {
               <a href="/municipalidad" className="rounded-full bg-brote px-6 py-3 font-semibold text-puna-900 shadow-lg shadow-black/20 hover:bg-[#9bd34f]">{t("Panel para municipalidades", "Municipalidadpaq panel")}</a>
               <a href="/empezar" className="rounded-full border border-white/40 px-6 py-3 font-semibold hover:bg-white/10">{t("Soy agricultor o pastor", "Chakrakuqmi o michiqmi kaa")}</a>
             </div>
-            <p className="mt-5 text-sm text-white/70">{t("Qasa significa “helada” en quechua.", "Qasa castellanuchawqa “helada” ninan.")}</p>
+            <a href="/reportar" className="group mt-6 flex max-w-[480px] items-center gap-3 rounded-2xl border border-white/20 bg-white/10 p-3 pr-4 backdrop-blur-sm transition hover:bg-white/15">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white"><Insignia nombre="camara" size={34} /></span>
+              <span className="min-w-0 flex-1 leading-snug">
+                <span className="block font-semibold">{t("¿Ya heló en tu chacra o en tu puna?", "¿Qasarqanku chakraykichaw o punaykichaw?")}</span>
+                <span className="block text-sm text-white/75">{t("Repórtalo con una foto, sin correo ni contraseña. Tu municipalidad lo ve al instante.", "Huk fotowan willakuy, mana correowan, mana contraseñawan. Municipalidadniki chaylla rikan.")}</span>
+              </span>
+              <span aria-hidden="true" className="text-xl text-brote transition group-hover:translate-x-1">→</span>
+            </a>
+            <p className="mt-4 text-sm text-white/70">{t("Qasa significa “helada” en quechua.", "Qasa castellanuchawqa “helada” ninan.")}</p>
           </div>
           <div className="justify-self-center lg:mt-4 lg:justify-self-end"><Celular /></div>
         </div>
@@ -208,13 +216,9 @@ export default function Inicio() {
             <p className="antetitulo">{t("Quiénes somos", "Pikunam kaayaa")}</p>
             <h2 className="titulo-seccion">Andes <em>Coders</em></h2>
             <p className="mt-3 opacity-80">{t("Estudiantes de la PUCP en la Hackathon IA PUCP 2026. Un equipo versátil que une la ingeniería industrial y las telecomunicaciones para innovar frente a las heladas.", "PUCP yachakuqkuna, Hackathon IA PUCP 2026-chaw. Industrial ingenieríata, telecomunicacionkunatapis tantaq equipo, qasa contra musuq yuyaykunata ruranapaq.")}</p>
-            <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {[["Lucia Gil", "Ingeniería de las Telecomunicaciones", "Telecomunicacionkuna ingeniería"], ["Johana Mamani", "Ingeniería Industrial", "Industrial ingeniería"],
-                ["Ashley Lobaton", "Ingeniería Industrial", "Industrial ingeniería"], ["Xiome Carbajal", "Ingeniería Industrial", "Industrial ingeniería"]].map(([n, c, cq]) => (
-                <li key={n} className="rounded-2xl bg-salvia px-4 py-3 leading-tight dark:bg-white/10">
-                  <div className="font-semibold">{n}</div>
-                  <div className="mt-1 text-sm opacity-75">{t(c, cq)}</div>
-                </li>
+            <ul className="mt-6 grid grid-cols-2 gap-3 font-semibold">
+              {["Lucia Gil", "Johana Mamani", "Ashley Lobaton", "Xiome Carbajal"].map((n) => (
+                <li key={n} className="rounded-full bg-salvia px-4 py-2 dark:bg-white/10">{n}</li>
               ))}
             </ul>
           </div>
