@@ -107,6 +107,11 @@ begin
   return d;
 end $$;
 
+-- Rol actual sin pasar por RLS (evita que la política de perfiles se consulte a sí misma)
+create or replace function mi_rol() returns text language sql stable security definer set search_path = public as $$
+  select rol from perfiles where id = auth.uid();
+$$;
+
 -- "Yo también lo vi": cualquiera con sesión suma una confirmación
 create or replace function confirmar_reporte(p_id uuid) returns void language sql security definer set search_path = public as $$
   update reportes set confirmaciones = confirmaciones + 1 where id = p_id and auth.uid() is not null;
@@ -130,7 +135,7 @@ drop policy if exists "crear perfil comunidad" on perfiles;
 create policy "crear perfil comunidad" on perfiles for insert with check (id = auth.uid() and rol = 'comunidad');
 drop policy if exists "editar perfil propio" on perfiles;
 create policy "editar perfil propio" on perfiles for update using (id = auth.uid())
-  with check (id = auth.uid() and rol = (select rol from perfiles where id = auth.uid()));
+  with check (id = auth.uid() and rol = mi_rol());
 
 drop policy if exists "contactos publicos" on contactos;
 create policy "contactos publicos" on contactos for select using (true);
