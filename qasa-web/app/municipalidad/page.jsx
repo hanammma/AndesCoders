@@ -61,7 +61,7 @@ export default function Municipalidad() {
                 <div key={n} className="ficha p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div className="font-display text-[44px] font-extrabold leading-none">{cuenta[i]}</div>
-                    <Insignia nombre={["montana", "termometro", "escarcha", "campana"][n]} size={46} fondo={NIVELES[n].color + "33"} />
+                    <Insignia nombre={["montana", "termometro", "escarcha", "campana"][n]} size={48} />
                   </div>
                   <div className="mt-1 font-semibold">{cuenta[i] === 1 ? "pueblo" : "pueblos"} · {NIVELES[n].nombre.toLowerCase()}</div>
                   <div className="text-sm opacity-70">mínima {NIVELES[n].rango}</div>

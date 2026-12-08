@@ -35,7 +35,7 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
         <span className="rounded-full bg-white px-1 py-0.5"><Semaforo nivel={nivel} /></span>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2.5">
-        <Dato oscuro ico="termometro" etiqueta="Mínima" valor={`${f1(zona.tmin)} °C`} fondo={NIVELES[nivel].color} />
+        <Dato oscuro ico="termometro" etiqueta="Mínima" valor={`${f1(zona.tmin)} °C`} />
         <Dato oscuro ico="reloj" etiqueta="Hora más fría" valor={horaLima(zona.hora)} />
         <Dato oscuro ico="gota" etiqueta="Humedad" valor={`${Math.round(zona.rh)} %`} />
         <Dato oscuro ico="viento" etiqueta="Viento" valor={`${f1(zona.viento)} m/s`} />
@@ -67,7 +67,7 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
                     <p className="antetitulo">Hora por hora</p>
                     <h2 id="t-zona" className="mt-1 text-2xl font-extrabold">¿Cuándo hará <em>más frío?</em></h2>
                   </div>
-                  <Insignia nombre="luna" size={44} fondo="#e3f0d6" />
+                  <Insignia nombre="luna" size={46} />
                 </div>
                 <Curva k={zona} horas={R.horas} />
                 {nivel >= 1 && zona.rh < 60 && zona.viento < 2 &&

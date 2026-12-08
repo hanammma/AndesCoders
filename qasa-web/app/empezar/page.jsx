@@ -39,7 +39,7 @@ export default function Empezar() {
               {ROLES.map((r) => (
                 <label key={r.id} className={`cursor-pointer rounded-3xl p-4 transition ${rol === r.id ? "bg-white text-[#13201b] shadow-lg ring-4 ring-brote" : "vidrio hover:bg-white/15"}`}>
                   <input type="radio" name="rol" value={r.id} checked={rol === r.id} onChange={() => setRol(r.id)} className="sr-only" />
-                  <Insignia nombre={r.ico} size={56} fondo={rol === r.id ? "#e3f0d6" : "#8cc63f"} />
+                  <Insignia nombre={r.ico} size={60} oscuro={rol !== r.id} />
                   <div className="mt-3 text-[17px] font-bold">{r.t}</div>
                   <div className={`text-[15px] ${rol === r.id ? "opacity-75" : "text-white/75"}`}>{r.d}</div>
                 </label>

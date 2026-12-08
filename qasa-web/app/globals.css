@@ -94,3 +94,6 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / .65), transparent); animation: brillo 1.4s ease-in-out infinite; }
 @keyframes brillo { to { transform: translateX(100%); } }
 @media (prefers-color-scheme: dark) { .hueso { background: rgb(255 255 255 / .06); } .hueso::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .08), transparent); } }
+
+/* Íconos sobre fondo oscuro: trazo blanco y los rellenos claros quedan huecos para no volverse manchas */
+.icono-oscuro [fill="#ffffff"], .icono-oscuro [fill="#f4ede1"] { fill: transparent; }

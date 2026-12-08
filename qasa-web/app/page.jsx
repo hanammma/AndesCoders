@@ -127,7 +127,7 @@ export default function Inicio() {
               <li key={p.n} className="ficha flex flex-col p-7">
                 <div className="flex items-center justify-between">
                   <span className="font-serif text-5xl italic leading-none text-[color:var(--acento)]">{p.n}</span>
-                  <Insignia nombre={p.ico} size={48} fondo="#e3f0d6" />
+                  <Insignia nombre={p.ico} size={52} />
                 </div>
                 <h3 className="mt-6 text-2xl font-extrabold">{p.t}</h3>
                 <p className="mt-2 opacity-80">{p.d}</p>
@@ -144,7 +144,7 @@ export default function Inicio() {
           <div className="mt-12 grid gap-4 md:grid-cols-3">
             {ROLES.map((r) => (
               <a key={r.t} href={r.href} className="ficha group flex flex-col p-7 transition hover:-translate-y-0.5">
-                <Insignia nombre={r.ico} size={56} />
+                <Insignia nombre={r.ico} size={60} />
                 <h3 className="mt-6 text-2xl font-extrabold">{r.t}</h3>
                 <p className="mt-2 flex-1 opacity-80">{r.d}</p>
                 <span className="mt-5 font-semibold text-[color:var(--acento)]">Abrir <span aria-hidden="true" className="inline-block transition group-hover:translate-x-1">→</span></span>

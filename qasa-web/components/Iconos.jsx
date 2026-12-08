@@ -1,5 +1,5 @@
 // Íconos planos de Qasa (en lugar de emojis): mismo trazo y paleta en todas las pantallas.
-const T = { stroke: "#1d3a2b", strokeWidth: 1.6, strokeLinejoin: "round", strokeLinecap: "round" };
+const T = { stroke: "currentColor", strokeWidth: 1.6, strokeLinejoin: "round", strokeLinecap: "round" };
 
 const DIBUJOS = {
   papa: (
@@ -25,7 +25,7 @@ const DIBUJOS = {
   haba: (
     <>
       <path d="M4.5 15c2-6 9-10 15-9-1 6-7 11-13.5 11-1.2 0-1.8-.8-1.5-2z" fill="#7fb85a" {...T} />
-      <circle cx="9" cy="13.5" r="1.7" fill="#b9de8f" stroke="#1d3a2b" strokeWidth="1" /><circle cx="12.6" cy="11" r="1.7" fill="#b9de8f" stroke="#1d3a2b" strokeWidth="1" /><circle cx="16" cy="8.8" r="1.6" fill="#b9de8f" stroke="#1d3a2b" strokeWidth="1" />
+      <circle cx="9" cy="13.5" r="1.7" fill="#b9de8f" stroke="currentColor" strokeWidth="1" /><circle cx="12.6" cy="11" r="1.7" fill="#b9de8f" stroke="currentColor" strokeWidth="1" /><circle cx="16" cy="8.8" r="1.6" fill="#b9de8f" stroke="currentColor" strokeWidth="1" />
     </>
   ),
   quinua: (
@@ -48,7 +48,7 @@ const DIBUJOS = {
       <path d="M7 20v-5c0-2 1-3 3-3h4c1.5 0 2.5-1 2.5-2.5V6c0-1 .7-2 2-2s2 1 2 2v1.5" fill="#f4ede1" {...T} />
       <path d="M8 13c-1.5-1-1.2-3 .5-3.2M7 20h2M13 20h2M13 15v5M9 15v5" {...T} fill="none" />
       <path d="M17.2 4.2l-.4-2M19.6 4.2l.6-2" {...T} fill="none" />
-      <circle cx="19.2" cy="6" r=".7" fill="#1d3a2b" />
+      <circle cx="19.2" cy="6" r=".7" fill="currentColor" />
     </>
   ),
   oveja: (
@@ -71,14 +71,14 @@ const DIBUJOS = {
     <>
       <path d="M4 16c0-4 3-7 8-7s8 2.5 8 5.5S17 19 12 19s-8-.5-8-3z" fill="#c98a4b" {...T} />
       <path d="M12 9.2c-1 2-1 5 1 9.6" stroke="#f4ede1" strokeWidth="2.4" />
-      <circle cx="17" cy="12.5" r=".8" fill="#1d3a2b" /><path d="M16 9.6c.3-1 1.4-1.4 2.2-.8" {...T} fill="none" />
+      <circle cx="17" cy="12.5" r=".8" fill="currentColor" /><path d="M16 9.6c.3-1 1.4-1.4 2.2-.8" {...T} fill="none" />
     </>
   ),
   municipalidad: (
     <>
       <path d="M3 9l9-5 9 5z" fill="#c4553b" {...T} />
       <rect x="4" y="9" width="16" height="10" fill="#f2d27a" {...T} />
-      <path d="M7 12v5M10.5 12v5M13.5 12v5M17 12v5" stroke="#1d3a2b" strokeWidth="1.6" />
+      <path d="M7 12v5M10.5 12v5M13.5 12v5M17 12v5" stroke="currentColor" strokeWidth="1.6" />
       <path d="M3 20h18" {...T} />
     </>
   ),
@@ -118,7 +118,7 @@ const DIBUJOS = {
   montana: (
     <>
       <path d="M2.5 19l6.5-11 3.5 5.5 2.5-3.5 6.5 9z" fill="#8cc63f" {...T} />
-      <path d="M7 10.5l2-2.5 1.6 2.6-1.4.9zM14 12l1-1.5 1.3 1.8" fill="#ffffff" stroke="#1d3a2b" strokeWidth="1.1" strokeLinejoin="round" />
+      <path d="M7 10.5l2-2.5 1.6 2.6-1.4.9zM14 12l1-1.5 1.3 1.8" fill="#ffffff" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round" />
     </>
   ),
   escarcha: (
@@ -151,20 +151,16 @@ const DIBUJOS = {
   ),
 };
 
-// Ícono dentro de un círculo de color, como las fichas de campo.
-export function Insignia({ nombre, size = 44, fondo = "#8cc63f", className = "" }) {
-  return (
-    <span className={`grid shrink-0 place-items-center rounded-full ${className}`} style={{ width: size, height: size, background: fondo }}>
-      <Icono nombre={nombre} size={Math.round(size * 0.58)} />
-    </span>
-  );
+// Ícono suelto, sin círculo detrás. En fondos oscuros se pasa oscuro para que el trazo sea blanco.
+export function Insignia({ nombre, size = 44, oscuro = false, className = "" }) {
+  return <Icono nombre={nombre} size={Math.round(size * 0.8)} trazo={oscuro ? "#ffffff" : "#1d3a2b"} className={className} />;
 }
 
-export default function Icono({ nombre, size = 22, className = "" }) {
+export default function Icono({ nombre, size = 22, className = "", trazo = "#1d3a2b" }) {
   const d = DIBUJOS[nombre];
   if (!d) return null;
   return (
-    <svg viewBox="0 0 24 24" width={size} height={size} className={`inline-block shrink-0 ${className}`} aria-hidden="true">
+    <svg viewBox="0 0 24 24" width={size} height={size} className={`inline-block shrink-0 ${trazo === "#ffffff" ? "icono-oscuro" : ""} ${className}`} style={{ color: trazo }} aria-hidden="true">
       {d}
     </svg>
   );

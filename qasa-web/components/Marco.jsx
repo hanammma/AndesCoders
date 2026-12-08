@@ -34,7 +34,7 @@ export function Noche({ R, ejemplo, ruta, oscuro }) {
   if (oscuro)
     return (
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px]">
-        <span className="inline-flex items-center gap-2"><Insignia nombre="luna" size={30} fondo="rgb(255 255 255 / .14)" />
+        <span className="inline-flex items-center gap-2"><Insignia nombre="luna" size={28} oscuro />
           <b>{R ? R.origen : "Calculando…"}</b>{R && <span className="opacity-70">· de 6 p.&nbsp;m. a 7 a.&nbsp;m.</span>}</span>
         <a href={ejemplo ? ruta : `${ruta}?demo=1`} className="rounded-full bg-white/10 px-3 py-1 font-semibold text-brote hover:bg-white/20 print:hidden">
           {ejemplo ? "Ver la noche de hoy →" : "Ver una noche fría real →"}
@@ -169,7 +169,7 @@ function Andenes() {
 export function Dato({ ico, etiqueta, valor, nota, oscuro, fondo }) {
   return (
     <div className={`flex items-center gap-3 rounded-2xl p-3.5 ${oscuro ? "vidrio" : "ficha"}`}>
-      <Insignia nombre={ico} size={42} fondo={fondo || (oscuro ? "#8cc63f" : "#e3f0d6")} />
+      <Insignia nombre={ico} size={44} oscuro={oscuro} />
       <div className="min-w-0 leading-tight">
         <div className={`text-[13px] ${oscuro ? "text-white/75" : "opacity-70"}`}>{etiqueta}</div>
         <div className="font-display text-[22px] font-extrabold">{valor}</div>
