@@ -1,4 +1,5 @@
 "use client";
+import { useEffect, useState } from "react";
 import { NIVELES, PROVINCIAS, PUEBLOS, miles } from "../lib/motor";
 import Buscador from "./Buscador";
 import Icono, { Insignia } from "./Iconos";
@@ -55,6 +56,14 @@ export function Barra({ actual, ejemplo }) {
   );
 }
 
+// Nombre de la noche en el idioma elegido.
+function nombreNoche(R, t) {
+  if (!R) return t("Calculando…", "Yupaykan…");
+  if (R.ejemplo) return t(R.origen, "2024 watapa agosto 1 – 2 chiri tsakaynin (Kaggle-pa GFS testnin)");
+  return t(R.origen, R.origen.replace(/^Noche del /, "") + " tsakay");
+}
+const HORARIO = (t) => t(" · de 6 p.\u00a0m. a 7 a.\u00a0m.", " · 6 p.\u00a0m.-pita 7 a.\u00a0m.-kama");
+
 // Aviso de qué noche se está mostrando, con el cambio hoy / ejemplo.
 export function Noche({ R, ejemplo, ruta, oscuro }) {
   const t = useT();
@@ -62,7 +71,7 @@ export function Noche({ R, ejemplo, ruta, oscuro }) {
     return (
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px]">
         <span className="flex min-w-0 items-start gap-2"><Insignia nombre="luna" size={28} oscuro className="mt-0.5" />
-          <span className="min-w-0"><b>{R ? R.origen : "Calculando…"}</b>{R && <span className="whitespace-nowrap opacity-70"> · de 6 p.&nbsp;m. a 7 a.&nbsp;m.</span>}</span></span>
+          <span className="min-w-0"><b>{nombreNoche(R, t)}</b>{R && <span className="whitespace-nowrap opacity-70">{HORARIO(t)}</span>}</span></span>
         <a href={ejemplo ? ruta : `${ruta}?demo=1`} className="rounded-full bg-white/10 px-3 py-1 font-semibold text-brote hover:bg-white/20 print:hidden">
           {ejemplo ? t("Ver la noche de hoy →", "Kanan tsakayta rikay →") : t("Ver una noche fría real →", "Huk chiri tsakayta rikay →")}
         </a>
@@ -70,26 +79,53 @@ export function Noche({ R, ejemplo, ruta, oscuro }) {
     );
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-hielo-50 px-4 py-3 text-[15px] dark:bg-white/5 print:bg-transparent print:px-0">
-      <span><b>{R ? R.origen : "Calculando…"}</b>{R && <span className="opacity-70"> · de 6 p.&nbsp;m. a 7 a.&nbsp;m.</span>}</span>
+      <span><b>{nombreNoche(R, t)}</b>{R && <span className="opacity-70">{HORARIO(t)}</span>}</span>
       <a href={ejemplo ? ruta : `${ruta}?demo=1`} className="font-semibold text-hoja underline underline-offset-2 print:hidden dark:text-brote">
-        {ejemplo ? "Ver la noche de hoy" : "Ver una noche fría real (ejemplo)"}
+        {ejemplo ? t("Ver la noche de hoy", "Kanan tsakayta rikay") : t("Ver una noche fría real (ejemplo)", "Huk chiri tsakayta rikay (ejemplo)")}
       </a>
     </div>
   );
 }
 
+// Pasos que se muestran mientras se calcula el pronóstico.
+const PASOS_CARGA = [
+  { ico: "luna", es: "Mirando el cielo de esta noche", qu: "Kanan tsakaypa syelunta rikaykan" },
+  { ico: "montana", es: "Ajustando el pronóstico a tus cerros", qu: "Hirkaykikunaman pronósticuta allichaykan" },
+  { ico: "campana", es: "Preparando tu alerta", qu: "Willakuyniykita alistaykan" },
+];
+
 export function Cargando({ fase, error, forma }) {
+  const t = useT();
+  const [paso, setPaso] = useState(0);
+  useEffect(() => {
+    if (fase === "error") return;
+    const id = setInterval(() => setPaso((p) => Math.min(p + 1, PASOS_CARGA.length - 1)), 1800);
+    return () => clearInterval(id);
+  }, [fase]);
   if (fase === "error")
     return (
       <div role="alert" className="rounded-2xl border-l-4 border-n3 bg-[#fdecee] p-4 text-[#5c1019]">
-        <b>No pudimos calcular el pronóstico.</b> {error}. Revisa tu conexión o prueba la noche de ejemplo.
+        <b>{t("No pudimos preparar el pronóstico.", "Manam pronósticuta alistayta atirqantsu.")}</b> {t("Revisa tu conexión o mira la noche de ejemplo.", "Internetniykita rikay o ejemplo tsakayta rikay.")}
+        <span className="mt-1 block text-sm opacity-70">{error}</span>
       </div>
     );
   return (
     <div aria-live="polite" aria-busy="true">
-      <div className="ficha flex items-center gap-3 px-5 py-4">
-        <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-hoja border-t-transparent" />
-        <span>Bajando el pronóstico global y corriendo el modelo en tu equipo… <span className="opacity-60">(unos segundos)</span></span>
+      <div className="ficha px-5 py-4">
+        <p className="font-display text-lg font-extrabold">{t("Preparando el pronóstico de esta noche", "Kanan tsakaypa pronósticunta alistaykan")}</p>
+        <ol className="mt-3 grid gap-2 sm:grid-cols-3">
+          {PASOS_CARGA.map((x, i) => (
+            <li key={x.ico} className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-[15px] transition ${i === paso ? "bg-hielo-50 font-semibold dark:bg-white/10" : i < paso ? "opacity-70" : "opacity-40"}`}>
+              <span className="relative grid h-9 w-9 shrink-0 place-items-center">
+                {i === paso && <span className="absolute inset-0 animate-spin rounded-full border-2 border-hoja border-t-transparent dark:border-brote dark:border-t-transparent" />}
+                <Insignia nombre={x.ico} size={28} />
+              </span>
+              <span className="min-w-0">{t(x.es, x.qu)}{i < paso && <span className="sr-only"> ({t("listo", "listu")})</span>}</span>
+              {i < paso && <svg viewBox="0 0 24 24" width="18" height="18" className="ml-auto shrink-0 text-hoja dark:text-brote" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+            </li>
+          ))}
+        </ol>
+        <p className="mt-3 text-sm opacity-65">{t("Toma unos segundos; la primera vez un poco más.", "Ichik unanqa; puntaq kutichaw ichikta masraq.")}</p>
       </div>
       {forma && <Esqueleto forma={forma} />}
     </div>
