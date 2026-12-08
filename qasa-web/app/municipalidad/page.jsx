@@ -52,7 +52,7 @@ export default function Municipalidad() {
           </div>
           <div className="mt-5"><Noche R={R} ejemplo={ejemplo} ruta="/municipalidad" oscuro /></div>
         </Portada>
-        {fase !== "listo" && <div className="mt-5"><Cargando fase={fase} error={error} /></div>}
+        {fase !== "listo" && <div className="mt-5"><Cargando fase={fase} error={error} forma="municipal" /></div>}
 
         {R && (
           <>

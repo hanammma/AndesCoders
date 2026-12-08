@@ -56,7 +56,7 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
           <ElegirPueblo valor={nombre} onChange={elegir} />
           <div className="mt-5"><Noche R={R} ejemplo={ejemplo} ruta={ruta} oscuro /></div>
         </Portada>
-        {fase !== "listo" && <div className="mt-5"><Cargando fase={fase} error={error} /></div>}
+        {fase !== "listo" && <div className="mt-5"><Cargando fase={fase} error={error} forma="zona" /></div>}
 
         {zona && (
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">

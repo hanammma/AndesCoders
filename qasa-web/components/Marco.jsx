@@ -51,7 +51,7 @@ export function Noche({ R, ejemplo, ruta, oscuro }) {
   );
 }
 
-export function Cargando({ fase, error }) {
+export function Cargando({ fase, error, forma }) {
   if (fase === "error")
     return (
       <div role="alert" className="rounded-2xl border-l-4 border-n3 bg-[#fdecee] p-4 text-[#5c1019]">
@@ -59,9 +59,44 @@ export function Cargando({ fase, error }) {
       </div>
     );
   return (
-    <div className="flex items-center gap-3 rounded-2xl bg-hielo-50 p-4 dark:bg-white/5" aria-live="polite">
-      <span className="h-4 w-4 animate-spin rounded-full border-2 border-puna border-t-transparent" />
-      Bajando el pronóstico global y corriendo el modelo en tu equipo… (unos segundos)
+    <div aria-live="polite" aria-busy="true">
+      <div className="ficha flex items-center gap-3 px-5 py-4">
+        <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-hoja border-t-transparent" />
+        <span>Bajando el pronóstico global y corriendo el modelo en tu equipo… <span className="opacity-60">(unos segundos)</span></span>
+      </div>
+      {forma && <Esqueleto forma={forma} />}
+    </div>
+  );
+}
+
+// Silueta de la pantalla que viene, para que no salte el diseño al cargar.
+function Esqueleto({ forma }) {
+  const Ficha = ({ children, className = "" }) => <div className={`ficha p-5 ${className}`}>{children}</div>;
+  const Linea = ({ w = "100%", h = 14, className = "" }) => <div className={`hueso ${className}`} style={{ width: w, height: h }} />;
+  if (forma === "municipal")
+    return (
+      <div className="mt-6" aria-hidden="true">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <Ficha key={i} className="p-4"><div className="flex justify-between"><Linea w={54} h={42} /><div className="hueso h-11 w-11 rounded-full" /></div><Linea w="80%" className="mt-3" /><Linea w="55%" h={11} className="mt-2" /></Ficha>
+          ))}
+        </div>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+          <div><Linea w={140} h={11} /><Linea w="75%" h={30} className="mt-3" />
+            {[0, 1].map((i) => <Ficha key={i} className="mt-5 space-y-3"><Linea w="40%" h={22} /><Linea /><Linea w="90%" /><Linea w="70%" /></Ficha>)}
+          </div>
+          <div><Linea w={110} h={11} /><Linea w="55%" h={30} className="mt-3" /><Ficha className="mt-3 p-3"><div className="hueso h-[380px] w-full" /></Ficha></div>
+        </div>
+      </div>
+    );
+  return (
+    <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" aria-hidden="true">
+      <div className="space-y-6">
+        <Ficha><Linea w={110} h={11} /><Linea w="60%" h={26} className="mt-3" /><div className="hueso mt-5 h-36 w-full" /></Ficha>
+        <Ficha className="p-3"><div className="hueso h-[300px] w-full" /></Ficha>
+      </div>
+      <div className="ficha overflow-hidden"><div className="h-14 bg-puna/90" /><div className="space-y-3 p-5"><Linea w="85%" h={52} /><Linea w="60%" h={36} />
+        <div className="flex flex-wrap gap-2 pt-24">{[70, 60, 80, 66, 78, 62].map((w, i) => <div key={i} className="hueso h-10 rounded-full" style={{ width: w + 24 }} />)}</div></div></div>
     </div>
   );
 }

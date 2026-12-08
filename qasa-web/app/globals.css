@@ -30,6 +30,7 @@
   --font-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+body > main { flex: 1 0 auto; width: 100%; }
 html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
 
 /* SISTEMA (como un boletín agrario editorial): pocas reglas, repetidas en todas las pantallas
@@ -47,7 +48,7 @@ html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
 h1 em, h2 em, h3 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--acento); }
 .titulo-seccion { font-size: clamp(32px, 4vw, 48px); font-weight: 800; margin-top: .5rem; }
 .bajada { margin-top: 1rem; max-width: 34rem; font-size: 1.125rem; opacity: .85; }
-body { background: #f3f7f0; color: #13201b; overflow-x: clip; }
+body { min-height: 100svh; display: flex; flex-direction: column; background: #f3f7f0; color: #13201b; overflow-x: clip; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.05; }
 @media (prefers-color-scheme: dark) {
   body { background: var(--color-puna-900); color: #e6efe9; }
@@ -86,3 +87,10 @@ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-hei
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
 }
+
+/* Esqueleto mientras carga: bloques con un brillo que pasa */
+.hueso { position: relative; overflow: hidden; background: #e6eee1; border-radius: 1rem; }
+.hueso::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / .65), transparent); animation: brillo 1.4s ease-in-out infinite; }
+@keyframes brillo { to { transform: translateX(100%); } }
+@media (prefers-color-scheme: dark) { .hueso { background: rgb(255 255 255 / .06); } .hueso::after { background: linear-gradient(90deg, transparent, rgb(255 255 255 / .08), transparent); } }
