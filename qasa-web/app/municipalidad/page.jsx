@@ -25,7 +25,6 @@ export default function Municipalidad() {
   }, [R, prov]);
 
   const cuenta = [3, 2, 1, 0].map((n) => filas.filter((f) => f.nivel === n).length);
-  const ambito = prov ? `provincia ${prov}` : "la Cordillera Blanca";
 
   function mensajeWhatsApp() {
     const fecha = R.ejemplo ? "noche del 1 al 2 de agosto de 2024" : `noche del ${fechaLima(R.horas[0])}`;
@@ -39,8 +38,8 @@ export default function Municipalidad() {
   return (
     <>
       <Barra actual="/municipalidad" ejemplo={ejemplo} />
-      <main className="mx-auto max-w-[1240px] px-4 pt-6 sm:px-8">
-        <Portada antetitulo="Panel para municipalidades y Defensa Civil" titulo="Riesgo de helada esta noche">
+      <main className="contenedor pt-6">
+        <Portada antetitulo="Municipalidades y Defensa Civil" titulo={<>Riesgo de helada <em>esta noche</em></>}>
           <div className="flex flex-wrap items-center gap-2.5 print:hidden">
             <label htmlFor="prov" className="sr-only">Provincia</label>
             <Buscador id="prov" ancho="sm:w-[280px]" valor={prov} onChange={setProv} placeholder="Busca una provincia…" vacio="No hay esa provincia"
@@ -71,7 +70,8 @@ export default function Municipalidad() {
 
             <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
               <section aria-labelledby="t-lista">
-                <h2 id="t-lista" className="text-2xl font-extrabold">Pueblos de {ambito}, del más frío al menos frío</h2>
+                <p className="antetitulo">Pueblos por riesgo</p>
+                <h2 id="t-lista" className="mt-1 text-[clamp(26px,3vw,34px)] font-extrabold">{prov ? `Provincia ${prov}` : "Cordillera Blanca"}, <em>del más frío al menos frío</em></h2>
                 <p className="mt-1 text-[15px] opacity-75">Para cada pueblo se toma la chacra más expuesta (3 300 a 3 900 m) en unos 8 km a la redonda.</p>
                 {[3, 2, 1, 0].filter((n) => filas.some((f) => f.nivel === n)).map((n) => (
                   <div key={n} className="ficha mt-5 overflow-hidden print:break-inside-avoid">
@@ -98,11 +98,13 @@ export default function Municipalidad() {
               </section>
 
               <section aria-labelledby="t-mapa" className="lg:sticky lg:top-20 lg:self-start">
-                <h2 id="t-mapa" className="text-2xl font-extrabold">Mapa de 3 km</h2>
+                <p className="antetitulo">Mapa de 3 km</p>
+                <h2 id="t-mapa" className="mt-1 text-[clamp(26px,3vw,34px)] font-extrabold">Dónde cae <em>la helada</em></h2>
                 <div className="ficha mt-3 p-3"><MapaRiesgo R={R} puntos={filas.map((f) => ({ n: f.n, lat: f.lat, lon: f.lon, nivel: f.nivel }))} seleccionado={sel} onElegir={setSel} /></div>
                 <div className="mt-3"><Leyenda /></div>
-                <div className="mt-6 rounded-3xl bg-gradient-to-br from-puna to-[#2f6b3f] p-5 text-white print:hidden">
-                  <h3 className="text-xl font-extrabold">Cómo apoyar</h3>
+                <div className="tono-oscuro mt-6 rounded-3xl bg-gradient-to-br from-puna to-[#2f6b3f] p-6 text-white print:hidden">
+                  <p className="antetitulo">Coordinación</p>
+                  <h3 className="mt-1 text-2xl font-extrabold">Cómo <em>apoyar</em></h3>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-[15px]">
                     <li>Reenvíe la alerta a los presidentes de comunidad y a la radio local antes de las 5&nbsp;p.&nbsp;m.</li>
                     <li>Los agricultores pueden ver su chacra y pedir consejos por cultivo en <a href={`/agricultor${ejemplo ? "?demo=1" : ""}`} className="underline">Qasa Agricultor</a>.</li>

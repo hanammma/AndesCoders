@@ -14,7 +14,7 @@ export function Barra({ actual, ejemplo }) {
   const q = ejemplo ? "?demo=1" : "";
   return (
     <header className="sticky top-0 z-[1100] border-b border-white/10 bg-puna-900 text-white print:hidden">
-      <nav className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-8">
+      <nav className="contenedor flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
         <a href="/" className="font-display text-2xl font-extrabold tracking-tight">Qasa</a>
         <div className="flex flex-wrap items-center gap-1 text-[15px]">
           {SECCIONES.map((s) => (
@@ -42,9 +42,9 @@ export function Noche({ R, ejemplo, ruta, oscuro }) {
       </div>
     );
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-hielo-50 px-4 py-3 text-[15px] dark:bg-white/5 print:bg-transparent print:px-0">
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-hielo-50 px-4 py-3 text-[15px] dark:bg-white/5 print:bg-transparent print:px-0">
       <span><b>{R ? R.origen : "Calculando…"}</b>{R && <span className="opacity-70"> · de 6 p.&nbsp;m. a 7 a.&nbsp;m.</span>}</span>
-      <a href={ejemplo ? ruta : `${ruta}?demo=1`} className="font-semibold text-papa underline underline-offset-2 print:hidden dark:text-[#e3a6d8]">
+      <a href={ejemplo ? ruta : `${ruta}?demo=1`} className="font-semibold text-hoja underline underline-offset-2 print:hidden dark:text-brote">
         {ejemplo ? "Ver la noche de hoy" : "Ver una noche fría real (ejemplo)"}
       </a>
     </div>
@@ -54,12 +54,12 @@ export function Noche({ R, ejemplo, ruta, oscuro }) {
 export function Cargando({ fase, error }) {
   if (fase === "error")
     return (
-      <div role="alert" className="rounded-xl border-l-4 border-n3 bg-[#fdecee] p-4 text-[#5c1019]">
+      <div role="alert" className="rounded-2xl border-l-4 border-n3 bg-[#fdecee] p-4 text-[#5c1019]">
         <b>No pudimos calcular el pronóstico.</b> {error}. Revisa tu conexión o prueba la noche de ejemplo.
       </div>
     );
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-hielo-50 p-4 dark:bg-white/5" aria-live="polite">
+    <div className="flex items-center gap-3 rounded-2xl bg-hielo-50 p-4 dark:bg-white/5" aria-live="polite">
       <span className="h-4 w-4 animate-spin rounded-full border-2 border-puna border-t-transparent" />
       Bajando el pronóstico global y corriendo el modelo en tu equipo… (unos segundos)
     </div>
@@ -101,12 +101,12 @@ export function ElegirPueblo({ valor, onChange, id = "pueblo" }) {
 // Portada verde de cada pantalla: andenes y nevados de fondo, título y controles encima.
 export function Portada({ antetitulo, titulo, children, lado }) {
   return (
-    <section className="relative isolate overflow-hidden rounded-[28px] bg-gradient-to-br from-puna-900 via-puna to-[#2f6b3f] px-5 py-7 text-white shadow-xl shadow-puna/20 sm:px-8 sm:py-9 print:bg-none print:text-black print:shadow-none">
+    <section className="tono-oscuro relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-puna-900 via-puna to-[#2f6b3f] px-5 py-7 text-white shadow-xl shadow-puna/20 sm:px-8 sm:py-9 print:bg-none print:text-black print:shadow-none">
       <Andenes />
       <div className={`grid items-center gap-7 ${lado ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]" : ""}`}>
         <div className="min-w-0">
-          {antetitulo && <p className="font-semibold text-brote">{antetitulo}</p>}
-          <h1 className="mt-1 text-[clamp(30px,4.2vw,48px)] font-extrabold">{titulo}</h1>
+          {antetitulo && <p className="antetitulo">{antetitulo}</p>}
+          <h1 className="mt-2 text-[clamp(32px,4.4vw,52px)] font-extrabold">{titulo}</h1>
           <div className="mt-5">{children}</div>
         </div>
         {lado}
@@ -146,8 +146,8 @@ export function Dato({ ico, etiqueta, valor, nota, oscuro, fondo }) {
 
 export function Pie() {
   return (
-    <footer className="mt-16 border-t border-black/10 px-4 py-8 text-sm opacity-75 sm:px-8 dark:border-white/10 print:hidden">
-      <div className="mx-auto flex max-w-[1240px] flex-wrap justify-between gap-3">
+    <footer className="mt-20 border-t border-black/10 py-8 text-sm opacity-75 dark:border-white/10 print:hidden">
+      <div className="contenedor flex flex-wrap justify-between gap-3">
         <span>Qasa · Andes Coders · Hackathon IA PUCP 2026</span>
         <span>Las recomendaciones son generales: valídalas con la Agencia Agraria de tu provincia.</span>
       </div>

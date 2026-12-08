@@ -26,14 +26,32 @@
   --color-n2: #f08a24;
   --color-n3: #d62839;
   --font-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, serif;
   --font-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
 html { scroll-behavior: smooth; }
+
+/* SISTEMA (como un boletín agrario editorial): pocas reglas, repetidas en todas las pantallas
+   - 4 tonos: fondo salvia #f3f7f0 · superficie blanca · texto #13201b · acento verde (hoja en claro, brote en oscuro);
+     el semáforo solo para el riesgo
+   - un ancho (.contenedor 1200 px), un ritmo vertical (.seccion), un radio (24 px tarjetas, píldora en controles)
+   - cada bloque abre con .antetitulo en mayúsculas y el título remata con <em> en serif cursiva */
+:root { --acento: #3f8f3a; }
+.tono-oscuro { --acento: #8cc63f; }
+.contenedor { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 1.25rem; }
+@media (min-width: 640px) { .contenedor { padding-inline: 2rem; } }
+.seccion { padding-block: 5rem; }
+@media (min-width: 1024px) { .seccion { padding-block: 6rem; } }
+.antetitulo { font-size: 12.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--acento); }
+h1 em, h2 em, h3 em { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: 0; color: var(--acento); }
+.titulo-seccion { font-size: clamp(32px, 4vw, 48px); font-weight: 800; margin-top: .5rem; }
+.bajada { margin-top: 1rem; max-width: 34rem; font-size: 1.125rem; opacity: .85; }
 body { background: #f3f7f0; color: #13201b; overflow-x: clip; }
 h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; line-height: 1.05; }
 @media (prefers-color-scheme: dark) {
   body { background: var(--color-puna-900); color: #e6efe9; }
+  :root { --acento: #8cc63f; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

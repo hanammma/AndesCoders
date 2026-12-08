@@ -31,8 +31,8 @@ export default function Empezar() {
   return (
     <>
       <Barra actual="/empezar" />
-      <main className="mx-auto max-w-[980px] px-4 py-8 sm:px-8">
-        <Portada antetitulo="Empecemos" titulo="¿Para quién es la alerta?">
+      <main className="contenedor pt-6">
+        <Portada antetitulo="Empecemos" titulo={<>¿Para quién es <em>la alerta?</em></>}>
           <fieldset>
             <legend className="sr-only">Elige tu rol</legend>
             <div className="grid gap-3 sm:grid-cols-3">

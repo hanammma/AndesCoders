@@ -52,7 +52,7 @@ export default function Buscador({ id, opciones, valor, onChange, placeholder = 
           onFocus={(e) => { setAbierto(true); e.target.select(); }}
           onChange={(e) => { setQ(e.target.value); setAbierto(true); }}
           onKeyDown={tecla}
-          className="w-full rounded-xl border border-black/15 bg-white py-2.5 pl-10 pr-10 text-[17px] text-[#13201b] shadow-sm outline-none focus:border-puna focus:ring-2 focus:ring-puna/25" />
+          className="w-full rounded-full border border-black/15 bg-white py-2.5 pl-10 pr-10 text-[17px] text-[#13201b] shadow-sm outline-none focus:border-puna focus:ring-2 focus:ring-puna/25" />
         <button type="button" tabIndex={-1} aria-label="Mostrar lista" onClick={() => setAbierto((a) => !a)}
           className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-[#13201b]/60 hover:bg-black/5">
           <svg viewBox="0 0 24 24" className={`h-4 w-4 transition ${abierto ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M6 9l6 6 6-6" /></svg>
@@ -60,7 +60,7 @@ export default function Buscador({ id, opciones, valor, onChange, placeholder = 
       </div>
       {abierto && (
         <ul ref={ul} id={lista} role="listbox"
-          className="absolute left-0 right-0 top-full z-[1200] mt-1.5 max-h-64 overflow-y-auto overscroll-contain rounded-xl border border-black/10 bg-white py-1 text-[#13201b] shadow-xl shadow-black/15">
+          className="absolute left-0 right-0 top-full z-[1200] mt-1.5 max-h-64 overflow-y-auto overscroll-contain rounded-2xl border border-black/10 bg-white py-1 text-[#13201b] shadow-xl shadow-black/15">
           {filtradas.length === 0 && <li className="px-4 py-3 text-[15px] opacity-70">{vacio}</li>}
           {filtradas.map((o, i) => {
             const cabecera = !(q ?? "").trim() && o.grupo && o.grupo !== grupoPrevio;

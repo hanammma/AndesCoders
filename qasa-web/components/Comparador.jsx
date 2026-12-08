@@ -45,7 +45,7 @@ function Panel({ d, tipo }) {
     }));
   }
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full rounded-xl" role="img"
+    <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full rounded-2xl" role="img"
       aria-label={tipo === "gfs" ? "Mínima según el GFS de 27 km" : "Mínima según Qasa, 3 km"}>
       <defs><clipPath id={`c-${tipo}`}><rect width={W} height={H} rx="12" /></clipPath></defs>
       <g clipPath={`url(#c-${tipo})`}>{celdas}</g>
@@ -76,7 +76,7 @@ export default function Comparador() {
           <Panel d={d} tipo="gfs" />
         </figure>
         <figure className="min-w-0">
-          <figcaption className="mb-2 font-display text-lg font-extrabold text-papa sm:text-xl dark:text-[#e4a8da]">Qasa · 3 km</figcaption>
+          <figcaption className="mb-2 font-display text-lg font-extrabold text-hoja sm:text-xl dark:text-[#e4a8da]">Qasa · 3 km</figcaption>
           <Panel d={d} tipo="modelo" />
         </figure>
       </div>

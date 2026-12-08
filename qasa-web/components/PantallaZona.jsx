@@ -36,7 +36,7 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
   return (
     <>
       <Barra actual={ruta} ejemplo={ejemplo} />
-      <main className="mx-auto max-w-[1240px] px-4 pt-6 sm:px-8">
+      <main className="contenedor pt-6">
         <Portada antetitulo={modo === "animal" ? "Qasa para pastores" : "Qasa para agricultores"} titulo={titulo} lado={lado}>
           <label htmlFor="pueblo" className="mb-2 block font-semibold text-white/85">Mi pueblo</label>
           <ElegirPueblo valor={nombre} onChange={elegir} />
@@ -48,15 +48,19 @@ export default function PantallaZona({ modo, ruta, titulo, banda }) {
           <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
             <div className="space-y-6">
               <section aria-labelledby="t-zona" className="ficha p-5">
-                <div className="flex items-center gap-3">
-                  <Insignia nombre="luna" size={40} fondo="#e3f0d6" />
-                  <h2 id="t-zona" className="text-xl font-bold">La noche hora por hora</h2>
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <p className="antetitulo">Hora por hora</p>
+                    <h2 id="t-zona" className="mt-1 text-2xl font-extrabold">¿Cuándo hará <em>más frío?</em></h2>
+                  </div>
+                  <Insignia nombre="luna" size={44} fondo="#e3f0d6" />
                 </div>
                 <Curva k={zona} horas={R.horas} />
                 {nivel >= 1 && zona.rh < 60 && zona.viento < 2 &&
-                  <p className="mt-3 rounded-xl bg-hielo-50 px-3 py-2 text-sm text-[#13201b]">Cielo seco y sin viento: la helada en el suelo puede ser más fuerte que esta cifra.</p>}
+                  <p className="mt-3 rounded-2xl bg-hielo-50 px-3 py-2 text-sm text-[#13201b]">Cielo seco y sin viento: la helada en el suelo puede ser más fuerte que esta cifra.</p>}
               </section>
-              <section aria-label="Mapa" className="ficha p-3">
+              <section aria-labelledby="t-mapa" className="ficha p-3">
+                <div className="px-2 pb-3 pt-2"><p className="antetitulo">Mapa de 3 km</p><h2 id="t-mapa" className="mt-1 text-2xl font-extrabold">Tu zona <em>y las vecinas</em></h2></div>
                 <MapaRiesgo R={R} puntos={puntos} seleccionado={p.n} onElegir={elegir} alto="340px" />
                 <div className="px-2 pb-1 pt-3"><Leyenda /></div>
               </section>
@@ -82,12 +86,12 @@ function Curva({ k, horas }) {
         <line x1={p} x2={W - p} y1={Y(0)} y2={Y(0)} stroke="#4f9fd8" strokeDasharray="4 3" />
         <text x={W - p + 3} y={Y(0) + 4} fontSize="11" fill="currentColor" opacity=".7">0°</text>
         <path d={linea(b)} fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth="2" strokeDasharray="5 4" />
-        <path d={linea(a)} fill="none" stroke="#7a2e6e" strokeWidth="3" />
+        <path d={linea(a)} fill="none" stroke="#3f8f3a" strokeWidth="3" />
         <text x={p} y={H - 8} fontSize="11" fill="currentColor" opacity=".7">{horaLima(horas[0])}</text>
         <text x={W - p} y={H - 8} fontSize="11" fill="currentColor" opacity=".7" textAnchor="end">{horaLima(horas[n - 1])}</text>
       </svg>
       <figcaption className="flex flex-wrap gap-4 text-sm opacity-80">
-        <span className="flex items-center gap-1.5"><span className="inline-block h-1 w-5 bg-papa" /> Qasa 3 km</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block h-1 w-5 bg-hoja" /> Qasa 3 km</span>
         <span className="flex items-center gap-1.5"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-current opacity-50" /> pronóstico global 27 km</span>
       </figcaption>
     </figure>
