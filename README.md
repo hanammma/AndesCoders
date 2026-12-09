@@ -11,7 +11,7 @@ Qasa avisa **a las 5 p. m., para tu chacra y no para la provincia**, si esta noc
 Un modelo de inteligencia artificial convierte el pronóstico global del clima (GFS, celdas de 27 km) en un mapa de **3 km** de temperatura, humedad y viento. Ese mapa sí distingue el fondo del valle, la ladera y la puna. Además, Qasa reúne a la comunidad: agricultores y pastores reportan lo que ven y la municipalidad lo atiende desde un panel.
 
 - **Web:** https://qasa-ac.vercel.app
-- **Video pitch:** [agregar link]
+- **Video pitch:** https://youtu.be/I2Xco7gdvNw?si=5619zYE1KiHiNvVW
 - **Reporte del producto:** [`REPORTE_PRODUCTO.md`](REPORTE_PRODUCTO.md)
 
 ---
