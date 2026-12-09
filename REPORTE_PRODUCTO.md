@@ -2,7 +2,7 @@
 
 **Integrantes:** Lucia Gil, Johana Mamani, Ashley Lobaton, Xiome Carbajal
 **Producto:** Qasa, alerta de heladas para la Cordillera Blanca (Áncash), creada por Andes Coders · https://qasa-ac.vercel.app · también corre en local (ver README)
-**Video pitch:** [agregar link]
+**Video pitch:** https://youtu.be/I2Xco7gdvNw
 
 ---
 
